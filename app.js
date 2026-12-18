@@ -85,6 +85,19 @@ function berechnePlr(s, f, p) {
   return PLR_TABELLE[s + f + p] || "";
 }
 
+// Vergleicht das Risiko vor und nach den Maßnahmen.
+function vergleichHtml(vorher, nachher) {
+  if (!vorher || !nachher) return "";
+  const stufe = (plr) => "abcde".indexOf(plr);
+  if (stufe(nachher) < stufe(vorher)) {
+    return `<span class="vergleich gesenkt">Risiko gesenkt: PLr ${vorher} → PLr ${nachher}</span>`;
+  }
+  if (stufe(nachher) === stufe(vorher)) {
+    return `<span class="vergleich gleich">Risiko nicht gesenkt: weiterhin PLr ${vorher}</span>`;
+  }
+  return `<span class="vergleich hoeher">Achtung: Risiko nach Maßnahmen höher (PLr ${vorher} → PLr ${nachher})</span>`;
+}
+
 function gruppenLabel(schluessel) {
   return KATALOG[schluessel] ? KATALOG[schluessel].kurz : "";
 }
@@ -121,7 +134,8 @@ function neueGefaehrdung() {
   return {
     id: neueId(), gruppe: "", gefaehrdung: "", lebensphase: "",
     gefahrenstelle: "", situation: "", s: "", f: "", p: "", plr: "",
-    massnahmen: [], restrisikoAkzeptabel: false, begruendung: "", status: "offen"
+    massnahmen: [], nachMassnahmen: { s: "", f: "", p: "", plr: "" },
+    restrisikoAkzeptabel: false, begruendung: "", status: "offen"
   };
 }
 
@@ -168,6 +182,13 @@ function normalisieren(roh) {
             art: auswahl(mm.art, MASSNAHMEN_ARTEN.map((a) => a.wert)) || "technisch",
             beschreibung: text(mm.beschreibung)
           })),
+        nachMassnahmen: (() => {
+          const n = istObjekt(x.nachMassnahmen) ? x.nachMassnahmen : {};
+          const ns = auswahl(n.s, ["S1", "S2"]);
+          const nf = auswahl(n.f, ["F1", "F2"]);
+          const np = auswahl(n.p, ["P1", "P2"]);
+          return { s: ns, f: nf, p: np, plr: berechnePlr(ns, nf, np) };
+        })(),
         restrisikoAkzeptabel: x.restrisikoAkzeptabel === true,
         begruendung: text(x.begruendung),
         status: x.status === "erledigt" ? "erledigt" : "offen"
@@ -264,7 +285,7 @@ function renderListe() {
           <span class="gef-info">${esc(info || "–")}</span>
         </span>
         <span class="gef-marken">
-          ${plrMarke(g.plr)}
+          <span class="plr-paar" title="PLr vor → nach Maßnahmen">${plrMarke(g.plr)}<span class="pfeil">→</span>${plrMarke(g.nachMassnahmen.plr)}</span>
           <span class="status status-${g.status}">${g.status === "erledigt" ? "erledigt" : "offen"}</span>
         </span>
       </button>
@@ -285,23 +306,31 @@ function lebensphasenOptionen(aktuell) {
     phasen.map((p) => `<option value="${esc(p)}"${p === aktuell ? " selected" : ""}>${esc(p)}</option>`).join("");
 }
 
-function sfpGruppe(schluessel, wert) {
+// phase ist "vorher" oder "nachher" (vor bzw. nach den Schutzmaßnahmen)
+function sfpGruppe(schluessel, wert, phase) {
   const def = SFP_OPTIONEN[schluessel];
+  const attribut = phase === "nachher" ? "data-nachher" : "data-feld";
   return `<fieldset class="sfp">
     <legend>${esc(def.titel)}</legend>
     ${def.optionen.map(([w, t]) => `
       <label class="sfp-option">
-        <input type="radio" name="sfp-${schluessel}" value="${w}" data-feld="${schluessel}"${wert === w ? " checked" : ""}>
+        <input type="radio" name="sfp-${phase}-${schluessel}" value="${w}" ${attribut}="${schluessel}"${wert === w ? " checked" : ""}>
         <span class="sfp-code">${w}</span>
         <span class="sfp-text">${esc(t)}</span>
       </label>`).join("")}
   </fieldset>`;
 }
 
-function plrErgebnis(plr) {
-  return `<span class="plr-label">Erforderlicher Performance Level</span>
+function plrErgebnis(plr, label, zusatz) {
+  return `<span class="plr-label">${esc(label || "Erforderlicher Performance Level")}</span>
     <span class="plr-gross plr-${plr || "leer"}">${plr ? "PLr " + plr : "–"}</span>
-    <span class="plr-hinweis">${plr ? "nach Risikograph EN ISO 13849-1" : "S, F und P wählen"}</span>`;
+    <span class="plr-hinweis">${plr ? "nach Risikograph EN ISO 13849-1" : "S, F und P wählen"}</span>
+    ${zusatz || ""}`;
+}
+
+function plrErgebnisNachher(g) {
+  return plrErgebnis(g.nachMassnahmen.plr, "Risiko nach Maßnahmen",
+    vergleichHtml(g.plr, g.nachMassnahmen.plr));
 }
 
 function massnahmenHtml(g) {
@@ -364,21 +393,33 @@ function renderFormular() {
     </section>
 
     <section class="karte">
-      <h3>Risikoeinschätzung <span class="quelle">Risikograph EN ISO 13849-1</span></h3>
+      <h3><span class="schritt">1</span>Risikoeinschätzung vor Maßnahmen <span class="quelle">Risikograph EN ISO 13849-1</span></h3>
       <div class="risikograph">
         <div class="sfp-spalte">
-          ${sfpGruppe("s", g.s)}
-          ${sfpGruppe("f", g.f)}
-          ${sfpGruppe("p", g.p)}
+          ${sfpGruppe("s", g.s, "vorher")}
+          ${sfpGruppe("f", g.f, "vorher")}
+          ${sfpGruppe("p", g.p, "vorher")}
         </div>
         <div class="plr-ergebnis" id="plr-ergebnis">${plrErgebnis(g.plr)}</div>
       </div>
     </section>
 
     <section class="karte">
-      <h3>Schutzmaßnahmen <span class="quelle">3-Stufen-Methode</span></h3>
+      <h3><span class="schritt">2</span>Schutzmaßnahmen <span class="quelle">3-Stufen-Methode</span></h3>
       <div id="massnahmen">${massnahmenHtml(g)}</div>
       <button type="button" class="knopf" data-aktion="massnahme-hinzu">+ Maßnahme hinzufügen</button>
+    </section>
+
+    <section class="karte nachher-karte">
+      <h3><span class="schritt">3</span>Risikoeinschätzung nach Maßnahmen <span class="quelle">Risikograph EN ISO 13849-1</span></h3>
+      <div class="risikograph">
+        <div class="sfp-spalte">
+          ${sfpGruppe("s", g.nachMassnahmen.s, "nachher")}
+          ${sfpGruppe("f", g.nachMassnahmen.f, "nachher")}
+          ${sfpGruppe("p", g.nachMassnahmen.p, "nachher")}
+        </div>
+        <div class="plr-ergebnis" id="plr-ergebnis-nachher">${plrErgebnisNachher(g)}</div>
+      </div>
     </section>
 
     <section class="karte">
@@ -435,10 +476,22 @@ function formularEingabe(e) {
     if (feld === "s" || feld === "f" || feld === "p") {
       g.plr = berechnePlr(g.s, g.f, g.p);
       document.getElementById("plr-ergebnis").innerHTML = plrErgebnis(g.plr);
+      document.getElementById("plr-ergebnis-nachher").innerHTML = plrErgebnisNachher(g);
     }
     if (feld === "gruppe" && e.type === "change") {
       document.getElementById("katalog-eintrag").innerHTML = katalogOptionen(g.gruppe);
     }
+    aenderung();
+    return;
+  }
+
+  // Risikograph nach den Maßnahmen
+  const nachher = el.dataset.nachher;
+  if (nachher) {
+    const n = g.nachMassnahmen;
+    n[nachher] = el.value;
+    n.plr = berechnePlr(n.s, n.f, n.p);
+    document.getElementById("plr-ergebnis-nachher").innerHTML = plrErgebnisNachher(g);
     aenderung();
     return;
   }
@@ -511,19 +564,22 @@ function berichtRendern() {
   const gs = daten.gefaehrdungen;
   const anzahl = (bedingung) => gs.filter(bedingung).length;
 
-  const uebersicht = ["a", "b", "c", "d", "e"].map((plr) =>
-    `<td>${plrMarke(plr)}<strong>${anzahl((g) => g.plr === plr)}</strong></td>`).join("");
+  const uebersichtZeile = (titel, plrVon) => `<tr><th>${titel}</th>` +
+    ["a", "b", "c", "d", "e"].map((plr) =>
+      `<td>${plrMarke(plr)}<strong>${anzahl((g) => plrVon(g) === plr)}</strong></td>`).join("") +
+    `<td>ohne Bewertung<strong>${anzahl((g) => !plrVon(g))}</strong></td></tr>`;
+  const sfpZelle = (r) => `${esc(r.s || "–")} ${esc(r.f || "–")} ${esc(r.p || "–")}<br>${plrMarke(r.plr)}`;
 
   const zeilen = gs.length ? gs.map((g, i) => `
     <tr>
       <td class="mitte">${i + 1}</td>
       <td><strong>${esc(g.gefaehrdung || "–")}</strong>${g.gruppe ? `<div class="klein">${esc(gruppenLabel(g.gruppe))}</div>` : ""}</td>
-      <td>${esc(g.lebensphase || "–")}</td>
+      <td>${esc(g.lebensphase || "–").replace(/\//g, "/<wbr>")}</td>
       <td>${zelle(g.gefahrenstelle)}${g.situation ? `<div class="klein umbruch">${esc(g.situation)}</div>` : ""}</td>
-      <td class="mitte">${esc(g.s || "–")}<br>${esc(g.f || "–")}<br>${esc(g.p || "–")}</td>
-      <td class="mitte">${plrMarke(g.plr)}</td>
+      <td class="mitte sfp-zelle">${sfpZelle(g)}</td>
       <td>${g.massnahmen.length ? `<ul class="massnahmen-liste">${g.massnahmen.map((mm) =>
         `<li><span class="klein">${esc(artLabel(mm.art))}</span><br><span class="umbruch">${esc(mm.beschreibung || "–")}</span></li>`).join("")}</ul>` : "–"}</td>
+      <td class="mitte sfp-zelle">${sfpZelle(g.nachMassnahmen)}</td>
       <td>${g.restrisikoAkzeptabel ? "Ja" : "Nein"}${g.begruendung ? `<div class="klein umbruch">${esc(g.begruendung)}</div>` : ""}</td>
       <td><span class="status status-${g.status}">${g.status === "erledigt" ? "erledigt" : "offen"}</span></td>
     </tr>`).join("") : '<tr><td colspan="9" class="mitte">Keine Gefährdungen erfasst.</td></tr>';
@@ -559,8 +615,10 @@ function berichtRendern() {
           <td>Restrisiko nicht akzeptabel<strong>${anzahl((g) => !g.restrisikoAkzeptabel)}</strong></td>
         </tr>
       </table>
-      <table class="uebersicht-tabelle plr-uebersicht"><tr>${uebersicht}
-        <td>ohne Bewertung<strong>${anzahl((g) => !g.plr)}</strong></td></tr></table>
+      <table class="uebersicht-tabelle plr-uebersicht">
+        ${uebersichtZeile("vor Maßnahmen", (g) => g.plr)}
+        ${uebersichtZeile("nach Maßnahmen", (g) => g.nachMassnahmen.plr)}
+      </table>
     </div>
 
     <div class="bericht-teil">
@@ -569,7 +627,8 @@ function berichtRendern() {
         <thead>
           <tr>
             <th>Nr.</th><th>Gefährdung</th><th>Lebens&shy;phase</th><th>Gefahrenstelle / Situation</th>
-            <th>S F P</th><th>PLr</th><th>Schutzmaßnahmen</th><th>Restrisiko akzeptabel</th><th>Status</th>
+            <th>Risiko vor Maßnahmen</th><th>Schutzmaßnahmen</th><th>Risiko nach Maßnahmen</th>
+            <th>Restrisiko akzeptabel</th><th>Status</th>
           </tr>
         </thead>
         <tbody>${zeilen}</tbody>

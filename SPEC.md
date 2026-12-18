@@ -10,9 +10,10 @@ Die App führt durch diese Schritte:
 
 1. Maschine und ihre Grenzen beschreiben
 2. Gefährdungen erfassen (mit Hilfe eines Gefährdungskatalogs)
-3. Risiko mit dem Risikograph einschätzen und den nötigen Performance Level (PLr) bestimmen
+3. Risiko **vor Maßnahmen** mit dem Risikograph einschätzen und den nötigen Performance Level (PLr) bestimmen
 4. Schutzmaßnahmen festlegen
-5. Ergebnis als Bericht drucken oder als PDF speichern
+5. Risiko **nach Maßnahmen** erneut mit dem Risikograph einschätzen
+6. Ergebnis als Bericht drucken oder als PDF speichern
 
 ## 2. Nutzer
 
@@ -27,8 +28,12 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
   bestimmungsgemäße Verwendung, vernünftigerweise vorhersehbare Fehlanwendung,
   Grenzen der Maschine (Verwendung, Raum, Zeit).
 - **Gefährdungen verwalten:** neu anlegen, bearbeiten, löschen, in einer Liste anzeigen.
-- **Risikograph:** Für jede Gefährdung S (S1/S2), F (F1/F2) und P (P1/P2) wählen.
+- **Risikograph vor Maßnahmen:** Für jede Gefährdung S (S1/S2), F (F1/F2) und P (P1/P2) wählen.
   Die App berechnet den PLr (a bis e) sofort und zeigt ihn farbig an.
+- **Risikograph nach Maßnahmen:** Ein zweiter Risikograph unter den Schutzmaßnahmen.
+  Die App zeigt das Ergebnis farbig und vergleicht es mit vorher:
+  „Risiko gesenkt“ (grün), „Risiko nicht gesenkt“ (orange) oder „Risiko höher“ (rot).
+  In der Liste steht bei jeder Gefährdung „PLr vorher → PLr nachher“.
 - **Schutzmaßnahmen:** Pro Gefährdung beliebig viele Maßnahmen, jeweils mit Art nach der
   3-Stufen-Methode (1. inhärent sichere Konstruktion, 2. technische Schutzmaßnahme,
   3. Benutzerinformation) und Beschreibung.
@@ -47,7 +52,9 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
    Materialien/Substanzen, Ergonomie, Umgebung, Kombination. Je Gruppe 3 bis 6 Beispiele.
 2. **Druckbarer Bericht.**
    Ein Klick auf „Bericht" öffnet eine saubere Druckansicht mit Deckblatt (Maschinendaten),
-   Tabelle aller Gefährdungen mit S/F/P, PLr, Maßnahmen, Status und Restrisiko,
+   Übersicht der PLr-Verteilung vor und nach Maßnahmen,
+   Tabelle aller Gefährdungen mit Risiko vor Maßnahmen, Maßnahmen, Risiko nach Maßnahmen,
+   Status und Restrisiko,
    sowie Datum und Platz für Unterschrift. Über den Druckdialog des Browsers lässt sich
    der Bericht auch als PDF speichern.
 
@@ -94,6 +101,7 @@ Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genaus
       "massnahmen": [
         { "art": "technisch", "beschreibung": "" }
       ],
+      "nachMassnahmen": { "s": "S1", "f": "F1", "p": "P2", "plr": "b" },
       "restrisikoAkzeptabel": false,
       "begruendung": "",
       "status": "offen"
@@ -101,6 +109,10 @@ Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genaus
   ]
 }
 ```
+
+`s`, `f`, `p` und `plr` beschreiben das Risiko **vor** den Maßnahmen,
+`nachMassnahmen` das Risiko **nach** den Maßnahmen. Ältere Dateien ohne `nachMassnahmen`
+lassen sich weiter importieren, der zweite Risikograph ist dann leer.
 
 **Lebensphasen (Auswahl):** Transport, Montage/Inbetriebnahme, Betrieb, Einrichten,
 Reinigung, Wartung/Instandhaltung, Störungsbeseitigung, Außerbetriebnahme.
@@ -124,8 +136,8 @@ Eine einzige Seite mit drei Bereichen, umschaltbar über Reiter oben:
 
 1. **Maschine:** Formular mit den Maschinendaten.
 2. **Gefährdungen:** links die Liste aller Gefährdungen (mit PLr-Farbe und Status),
-   rechts das Formular der gewählten Gefährdung mit Katalog-Auswahl, S/F/P-Knöpfen,
-   PLr-Anzeige und Maßnahmen.
+   rechts das Formular der gewählten Gefährdung mit Katalog-Auswahl und den nummerierten
+   Schritten 1. Risiko vor Maßnahmen, 2. Schutzmaßnahmen, 3. Risiko nach Maßnahmen.
 3. **Bericht:** Vorschau der Druckansicht mit Knopf „Drucken / als PDF speichern".
 
 Oben rechts immer sichtbar: „Export", „Import", „Neu".
@@ -162,3 +174,8 @@ Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bilds
    sind alle Daten wieder genau wie vorher da.
 10. „Neu" fragt vorher nach und löscht erst nach Bestätigung.
 11. Es werden keine Dateien aus dem Internet geladen.
+12. **Risiko nach Maßnahmen:** Für alle 8 Kombinationen zeigt der zweite Risikograph den
+    richtigen PLr. Das Risiko vor Maßnahmen bleibt dabei unverändert.
+13. Der Vergleich zeigt „gesenkt“, „nicht gesenkt“ oder „höher“ passend zu den beiden PLr.
+14. Liste und Bericht zeigen das Risiko vor und nach Maßnahmen. Der Bericht passt
+    auf eine A4-Seite in der Breite.

@@ -313,6 +313,36 @@ input:focus, select:focus, textarea:focus {
 .plr-gross.plr-leer { color: var(--text-leise); }
 .plr-hinweis { font-size: 0.75rem; color: var(--text-leise); }
 
+/* Schrittnummern und Vergleich vor/nach Maßnahmen */
+.schritt {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--primaer);
+  color: #fff;
+  font-size: 0.75rem;
+}
+.nachher-karte { border-left: 4px solid var(--plr-a); }
+
+.vergleich {
+  display: block;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.vergleich.gesenkt { background: #e6f4ea; color: #1e7b34; }
+.vergleich.gleich { background: #fff4e0; color: #8a5200; }
+.vergleich.hoeher { background: #fdecea; color: var(--gefahr); }
+
+.plr-paar { display: inline-flex; align-items: center; gap: 3px; }
+.plr-paar .plr { min-width: 0; padding: 2px 6px; }
+.pfeil { font-size: 0.75rem; color: var(--text-leise); }
+
 /* ---------- Maßnahmen ---------- */
 
 .massnahme {
@@ -393,8 +423,21 @@ input:focus, select:focus, textarea:focus {
 .uebersicht-tabelle td { text-align: center; color: var(--text-leise); font-size: 0.8rem; }
 .uebersicht-tabelle strong { display: block; font-size: 1.3rem; color: var(--text); }
 .plr-uebersicht .plr { margin-bottom: 2px; }
+.plr-uebersicht th { vertical-align: middle; width: 16%; }
+.gef-tabelle td.sfp-zelle { overflow-wrap: normal; }
+.sfp-zelle .plr { margin-top: 4px; }
 
-.gef-tabelle { font-size: 0.8rem; }
+.gef-tabelle { font-size: 0.8rem; table-layout: fixed; }
+.gef-tabelle td { overflow-wrap: break-word; }
+.gef-tabelle th:nth-child(1) { width: 4%; }
+.gef-tabelle th:nth-child(2) { width: 13%; }
+.gef-tabelle th:nth-child(3) { width: 13%; }
+.gef-tabelle th:nth-child(4) { width: 14%; }
+.gef-tabelle th:nth-child(5) { width: 9%; }
+.gef-tabelle th:nth-child(6) { width: 17%; }
+.gef-tabelle th:nth-child(7) { width: 9%; }
+.gef-tabelle th:nth-child(8) { width: 12%; }
+.gef-tabelle th:nth-child(9) { width: 9%; }
 .gef-tabelle thead th { font-size: 0.75rem; }
 .gef-tabelle tr { break-inside: avoid; }
 .massnahmen-liste { margin: 0; padding-left: 16px; }
@@ -447,4 +490,9 @@ input:focus, select:focus, textarea:focus {
   .bericht-teil { break-before: page; }
   .freigabe { break-before: auto; break-inside: avoid; }
   .gef-tabelle thead { display: table-header-group; }
+  .gef-tabelle { font-size: 7.5pt; }
+  .gef-tabelle thead th { font-size: 7pt; }
+  .gef-tabelle th, .gef-tabelle td { padding: 4px 5px; }
+  .gef-tabelle .plr, .gef-tabelle .status { font-size: 6.5pt; padding: 1px 5px; min-width: 0; }
+  .gef-tabelle .klein { font-size: 6.5pt; }
 }

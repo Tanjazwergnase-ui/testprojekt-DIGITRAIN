@@ -1,0 +1,164 @@
+# SPEC: Risikoanalysetool gemäß Maschinenverordnung
+
+## 1. Zweck
+
+Die App hilft dabei, eine **Risikobeurteilung für eine Maschine** zu erstellen. Grundlage sind die
+Maschinenverordnung (EU) 2023/1230, das Vorgehen nach EN ISO 12100 und der Risikograph nach
+EN ISO 13849-1.
+
+Die App führt durch diese Schritte:
+
+1. Maschine und ihre Grenzen beschreiben
+2. Gefährdungen erfassen (mit Hilfe eines Gefährdungskatalogs)
+3. Risiko mit dem Risikograph einschätzen und den nötigen Performance Level (PLr) bestimmen
+4. Schutzmaßnahmen festlegen
+5. Ergebnis als Bericht drucken oder als PDF speichern
+
+## 2. Nutzer
+
+**Konstrukteure im Maschinenbau.** Sie kennen die Fachbegriffe und Normen. Sie wollen schnell
+arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
+
+## 3. Funktionen
+
+### Muss
+
+- **Maschinendaten erfassen:** Name, Typ, Hersteller, Seriennummer, Bearbeiter, Datum,
+  bestimmungsgemäße Verwendung, vernünftigerweise vorhersehbare Fehlanwendung,
+  Grenzen der Maschine (Verwendung, Raum, Zeit).
+- **Gefährdungen verwalten:** neu anlegen, bearbeiten, löschen, in einer Liste anzeigen.
+- **Risikograph:** Für jede Gefährdung S (S1/S2), F (F1/F2) und P (P1/P2) wählen.
+  Die App berechnet den PLr (a bis e) sofort und zeigt ihn farbig an.
+- **Schutzmaßnahmen:** Pro Gefährdung beliebig viele Maßnahmen, jeweils mit Art nach der
+  3-Stufen-Methode (1. inhärent sichere Konstruktion, 2. technische Schutzmaßnahme,
+  3. Benutzerinformation) und Beschreibung.
+- **Status und Restrisiko:** Pro Gefährdung Status „offen" oder „erledigt" und ein Feld
+  „Restrisiko akzeptabel: ja/nein" mit Begründung.
+- **Automatisch speichern** im Browser (localStorage).
+- **Export und Import** als JSON-Datei.
+- **Neu beginnen:** alle Daten löschen (mit Rückfrage).
+
+### Soll (die zwei sichtbaren Highlights)
+
+1. **Gefährdungskatalog** nach EN ISO 12100 Anhang B.
+   Beim Anlegen einer Gefährdung wählt man zuerst eine Gruppe, dann eine typische Gefährdung
+   aus einer Liste. Der Text wird ins Formular übernommen und kann angepasst werden.
+   Gruppen: mechanisch, elektrisch, thermisch, Lärm, Vibration, Strahlung,
+   Materialien/Substanzen, Ergonomie, Umgebung, Kombination. Je Gruppe 3 bis 6 Beispiele.
+2. **Druckbarer Bericht.**
+   Ein Klick auf „Bericht" öffnet eine saubere Druckansicht mit Deckblatt (Maschinendaten),
+   Tabelle aller Gefährdungen mit S/F/P, PLr, Maßnahmen, Status und Restrisiko,
+   sowie Datum und Platz für Unterschrift. Über den Druckdialog des Browsers lässt sich
+   der Bericht auch als PDF speichern.
+
+### Bewusst nicht
+
+- Keine Verwaltung mehrerer Maschinen (eine Maschine pro Datei)
+- Keine Benutzerkonten, kein Login, kein Server, keine Cloud
+- Keine Risikomatrix (nur Risikograph)
+- Keine Berechnung des erreichten PL (Kategorie, MTTFd, DC, CCF) wie in SISTEMA
+- Keine Bilder oder Datei-Anhänge
+- Keine Mehrsprachigkeit (nur Deutsch)
+- Keine Prüfung, ob die Beurteilung rechtlich vollständig ist
+
+## 4. Daten
+
+Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genauso exportiert.
+
+```json
+{
+  "version": 1,
+  "maschine": {
+    "name": "",
+    "typ": "",
+    "hersteller": "",
+    "seriennummer": "",
+    "bearbeiter": "",
+    "datum": "2026-12-18",
+    "verwendung": "",
+    "fehlanwendung": "",
+    "grenzen": { "verwendung": "", "raum": "", "zeit": "" }
+  },
+  "gefaehrdungen": [
+    {
+      "id": "g1",
+      "gruppe": "mechanisch",
+      "gefaehrdung": "Quetschen",
+      "lebensphase": "Betrieb",
+      "gefahrenstelle": "",
+      "situation": "",
+      "s": "S2",
+      "f": "F1",
+      "p": "P2",
+      "plr": "d",
+      "massnahmen": [
+        { "art": "technisch", "beschreibung": "" }
+      ],
+      "restrisikoAkzeptabel": false,
+      "begruendung": "",
+      "status": "offen"
+    }
+  ]
+}
+```
+
+**Lebensphasen (Auswahl):** Transport, Montage/Inbetriebnahme, Betrieb, Einrichten,
+Reinigung, Wartung/Instandhaltung, Störungsbeseitigung, Außerbetriebnahme.
+
+**Risikograph (fest im Code):**
+
+| S  | F  | P  | PLr |
+|----|----|----|-----|
+| S1 | F1 | P1 | a   |
+| S1 | F1 | P2 | b   |
+| S1 | F2 | P1 | b   |
+| S1 | F2 | P2 | c   |
+| S2 | F1 | P1 | c   |
+| S2 | F1 | P2 | d   |
+| S2 | F2 | P1 | d   |
+| S2 | F2 | P2 | e   |
+
+## 5. Oberfläche
+
+Eine einzige Seite mit drei Bereichen, umschaltbar über Reiter oben:
+
+1. **Maschine:** Formular mit den Maschinendaten.
+2. **Gefährdungen:** links die Liste aller Gefährdungen (mit PLr-Farbe und Status),
+   rechts das Formular der gewählten Gefährdung mit Katalog-Auswahl, S/F/P-Knöpfen,
+   PLr-Anzeige und Maßnahmen.
+3. **Bericht:** Vorschau der Druckansicht mit Knopf „Drucken / als PDF speichern".
+
+Oben rechts immer sichtbar: „Export", „Import", „Neu".
+
+**Farben für PLr:** a und b grün, c gelb, d orange, e rot.
+Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bildschirm.
+
+## 6. Technik und Grenzen
+
+- Nur **HTML, CSS und JavaScript**, keine externen Bibliotheken, kein Build-Schritt.
+- Dateien: `index.html`, `style.css`, `app.js`, `katalog.js`.
+- Läuft durch Doppelklick auf `index.html` in einem aktuellen Browser (Chrome, Edge, Firefox).
+- Funktioniert ohne Internet.
+- Druckansicht über CSS `@media print`.
+- Keine Passwörter oder Schlüssel in Dateien.
+- **Grenze:** Die App ist ein Hilfsmittel. Sie ersetzt nicht die Fachkenntnis und
+  nicht die Verantwortung des Herstellers. Im Bericht steht dazu ein kurzer Hinweis.
+- **Grenze:** Daten im localStorage gehören nur zu diesem Browser auf diesem Computer.
+  Zum Sichern muss man exportieren.
+
+## 7. Abnahmekriterien
+
+1. Nach dem Öffnen von `index.html` erscheint die App ohne Fehler in der Browser-Konsole.
+2. Maschinendaten lassen sich eingeben und sind nach dem Neuladen der Seite noch da.
+3. Eine Gefährdung lässt sich anlegen, bearbeiten und löschen.
+4. Für alle 8 Kombinationen aus S, F und P zeigt die App den richtigen PLr laut Tabelle.
+5. Der PLr wird in der Liste und im Formular in der richtigen Farbe angezeigt.
+6. Pro Gefährdung lassen sich mehrere Maßnahmen mit Art hinzufügen und entfernen.
+7. **Katalog:** Nach Auswahl von Gruppe und Gefährdung steht der Text im Formular
+   und kann geändert werden. Jede der 10 Gruppen hat mindestens 3 Einträge.
+8. **Bericht:** Die Druckvorschau zeigt Deckblatt und Tabelle ohne Reiter und Knöpfe.
+   Speichern als PDF über den Browser funktioniert.
+9. Export erzeugt eine JSON-Datei. Nach „Neu" und anschließendem Import dieser Datei
+   sind alle Daten wieder genau wie vorher da.
+10. „Neu" fragt vorher nach und löscht erst nach Bestätigung.
+11. Es werden keine Dateien aus dem Internet geladen.

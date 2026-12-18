@@ -4,23 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Risikobeurteilung nach Maschinenverordnung</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <header class="kopf">
     <div class="titel">
       <h1>Risikobeurteilung</h1>
       <span class="untertitel"><span class="am-stueck">Maschinenverordnung (EU) 2023/1230</span> · <span class="am-stueck">EN ISO 12100</span> · <span class="am-stueck">EN ISO 13849-1</span></span>
+      <span class="aktive-analyse" id="aktive-analyse"></span>
     </div>
     <div class="aktionen">
-      <button type="button" class="knopf" id="btn-export">Export</button>
-      <button type="button" class="knopf" id="btn-import">Import</button>
-      <button type="button" class="knopf gefahr-text" id="btn-neu">Neu</button>
+      <button type="button" class="knopf" id="btn-export" title="Geöffnete Risikobeurteilung als Datei speichern">Export</button>
+      <button type="button" class="knopf" id="btn-import" title="Datei als neue Risikobeurteilung hinzufügen">Import</button>
+      <button type="button" class="knopf primaer" id="btn-neu" title="Weitere Risikobeurteilung anlegen">+ Neu</button>
       <input type="file" id="import-datei" accept=".json,application/json" hidden>
     </div>
   </header>
 
   <nav class="reiter" role="tablist">
+    <button type="button" role="tab" data-reiter="dashboard"><span class="reiter-nr">▦</span> Dashboard</button>
     <button type="button" role="tab" data-reiter="maschine"><span class="reiter-nr">1.</span> Maschine</button>
     <button type="button" role="tab" data-reiter="gefaehrdungen"><span class="reiter-nr">2.</span> Gefährdungen</button>
     <button type="button" role="tab" data-reiter="konformitaet"><span class="reiter-nr">3.</span> Konformität<span class="nur-breit">serklärung</span></button>
@@ -28,8 +30,33 @@
   </nav>
 
   <main>
+    <!-- Dashboard: alle Risikobeurteilungen -->
+    <section id="reiter-dashboard" class="bereich">
+      <div class="dashboard">
+        <div class="dash-kopf">
+          <div>
+            <h2>Dashboard</h2>
+            <span class="zaehler">Alle Risikobeurteilungen in diesem Browser</span>
+          </div>
+          <div class="dash-knoepfe">
+            <button type="button" class="knopf" id="btn-alle-export" title="Alle Risikobeurteilungen in einer Datei sichern">Alle exportieren</button>
+            <button type="button" class="knopf primaer" id="btn-neu-dash">+ Neue Risikobeurteilung</button>
+          </div>
+        </div>
+
+        <div id="dash-kennzahlen" class="kennzahlen"></div>
+        <section id="dash-verteilung" class="karte verteilung" hidden></section>
+
+        <div class="dash-liste-kopf">
+          <h3>Risikobeurteilungen</h3>
+          <input type="search" id="dash-suche" placeholder="Suchen nach Name, Typ, Hersteller …" aria-label="Risikobeurteilungen durchsuchen">
+        </div>
+        <div id="dash-karten" class="dash-karten"></div>
+      </div>
+    </section>
+
     <!-- Reiter 1: Maschine -->
-    <section id="reiter-maschine" class="bereich">
+    <section id="reiter-maschine" class="bereich" hidden>
       <div class="inhalt-schmal">
         <section class="karte">
           <h3>Maschinendaten</h3>
@@ -158,7 +185,7 @@
 
   <div id="meldung" class="meldung" role="status" hidden></div>
 
-  <script src="katalog.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="katalog.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

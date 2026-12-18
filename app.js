@@ -2,7 +2,10 @@
 
 /* ---------- Feste Werte ---------- */
 
-const SPEICHER_SCHLUESSEL = "risikobeurteilung-maschine-v1";
+// Alle Risikobeurteilungen liegen zusammen unter diesem Schlüssel im Browser.
+const SPEICHER_SCHLUESSEL = "risikobeurteilung-sammlung-v2";
+// Früher gab es nur eine Risikobeurteilung. Sie wird beim ersten Start übernommen (und nicht gelöscht).
+const SPEICHER_SCHLUESSEL_ALT = "risikobeurteilung-maschine-v1";
 
 // Risikograph nach EN ISO 13849-1
 const PLR_TABELLE = {
@@ -60,9 +63,12 @@ const KONFORMITAET_FELDER = [
 
 /* ---------- Zustand ---------- */
 
-let daten = datenLaden();
-let aktiveId = daten.gefaehrdungen.length ? daten.gefaehrdungen[0].id : null;
-let aktiverReiter = "maschine";
+// sammlung: alle Risikobeurteilungen. analyse: die geöffnete. daten: deren Inhalt (oder null).
+let sammlung = sammlungLaden();
+let analyse = sammlung.analysen.find((a) => a.id === sammlung.aktiveId) || null;
+let daten = analyse ? analyse.daten : null;
+let aktiveId = daten && daten.gefaehrdungen.length ? daten.gefaehrdungen[0].id : null;
+let aktiverReiter = "dashboard";
 
 /* ---------- Hilfsfunktionen ---------- */
 
@@ -84,8 +90,16 @@ function datumDeutsch(iso) {
   return t ? `${t[3]}.${t[2]}.${t[1]}` : (iso || "");
 }
 
-function neueId() {
-  return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function neueId(praefix = "g") {
+  return praefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// Zeitpunkt in Ortszeit, z. B. „18.12.2026, 14:05 Uhr“
+function zeitDeutsch(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  const zwei = (n) => String(n).padStart(2, "0");
+  return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}, ${zwei(d.getHours())}:${zwei(d.getMinutes())} Uhr`;
 }
 
 function berechnePlr(s, f, p) {
@@ -217,39 +231,282 @@ function normalisieren(roh) {
   };
 }
 
-function datenLaden() {
-  try {
-    const gespeichert = localStorage.getItem(SPEICHER_SCHLUESSEL);
-    if (gespeichert) return normalisieren(JSON.parse(gespeichert));
-  } catch (fehler) {
-    console.warn("Gespeicherte Daten konnten nicht gelesen werden.", fehler);
-  }
-  return leereDaten();
+/* ---------- Sammlung mehrerer Risikobeurteilungen ---------- */
+
+function leereSammlung() {
+  return { version: 2, aktiveId: null, analysen: [] };
 }
 
-function speichern() {
+// Eine Risikobeurteilung = Verwaltungsangaben + Inhalt (daten, im Format einer Export-Datei)
+function neueAnalyse(inhalt) {
+  const jetzt = new Date().toISOString();
+  return { id: neueId("a"), erstellt: jetzt, geaendert: jetzt, daten: inhalt || leereDaten() };
+}
+
+// Prüft eine gespeicherte oder importierte Sammlung. Fehlerhafte Einträge werden übersprungen.
+function sammlungNormalisieren(roh) {
+  if (!roh || typeof roh !== "object" || !Array.isArray(roh.analysen)) throw new Error("Ungültiges Format");
+  const ids = new Set();
+  const analysen = [];
+  roh.analysen.forEach((x) => {
+    try {
+      const inhalt = normalisieren(x && x.daten);
+      let id = x && typeof x.id === "string" && x.id ? x.id : neueId("a");
+      if (ids.has(id)) id = neueId("a");
+      ids.add(id);
+      const jetzt = new Date().toISOString();
+      analysen.push({
+        id,
+        erstellt: typeof x.erstellt === "string" ? x.erstellt : jetzt,
+        geaendert: typeof x.geaendert === "string" ? x.geaendert : jetzt,
+        daten: inhalt
+      });
+    } catch (fehler) {
+      console.warn("Eine Risikobeurteilung wurde übersprungen.", fehler);
+    }
+  });
+  const aktiveId = analysen.some((a) => a.id === roh.aktiveId) ? roh.aktiveId : null;
+  return { version: 2, aktiveId, analysen };
+}
+
+function sammlungLaden() {
+  const gespeichert = localStorage.getItem(SPEICHER_SCHLUESSEL);
+  if (gespeichert) {
+    try {
+      return sammlungNormalisieren(JSON.parse(gespeichert));
+    } catch (fehler) {
+      // Nichts überschreiben: die unlesbaren Daten bleiben unter einem eigenen Schlüssel erhalten.
+      console.warn("Gespeicherte Daten konnten nicht gelesen werden. Sicherung angelegt.", fehler);
+      try { localStorage.setItem(SPEICHER_SCHLUESSEL + "-sicherung-" + Date.now(), gespeichert); } catch (f) { /* voll */ }
+    }
+  }
+  // Umzug: Daten aus der früheren Version (nur eine Risikobeurteilung) übernehmen
   try {
-    localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(daten));
+    const alt = localStorage.getItem(SPEICHER_SCHLUESSEL_ALT);
+    if (alt) {
+      const a = neueAnalyse(normalisieren(JSON.parse(alt)));
+      return { version: 2, aktiveId: a.id, analysen: [a] };
+    }
+  } catch (fehler) {
+    console.warn("Daten der früheren Version konnten nicht übernommen werden.", fehler);
+  }
+  return leereSammlung();
+}
+
+// Speichert die ganze Sammlung, ohne den Änderungszeitpunkt zu setzen.
+function sammlungSpeichern() {
+  try {
+    localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(sammlung));
   } catch (fehler) {
     meldung("Speichern im Browser nicht möglich. Bitte exportieren.");
   }
 }
 
+// Speichert nach einer Änderung an der geöffneten Risikobeurteilung.
+function speichern() {
+  if (analyse) analyse.geaendert = new Date().toISOString();
+  sammlungSpeichern();
+}
+
+function analyseName(d) {
+  return (d.maschine.name || "").trim() || "Ohne Namen";
+}
+
+function analyseOeffnen(id, reiter = "maschine") {
+  const gefunden = sammlung.analysen.find((a) => a.id === id);
+  if (!gefunden) return;
+  analyse = gefunden;
+  daten = gefunden.daten;
+  sammlung.aktiveId = id;
+  aktiveId = daten.gefaehrdungen.length ? daten.gefaehrdungen[0].id : null;
+  sammlungSpeichern();
+  allesRendern();
+  reiterZeigen(reiter);
+}
+
+function analyseSchliessen() {
+  analyse = null;
+  daten = null;
+  aktiveId = null;
+  sammlung.aktiveId = null;
+}
+
+function analyseHinzufuegen(inhalt) {
+  const a = neueAnalyse(inhalt);
+  sammlung.analysen.push(a);
+  return a;
+}
+
 /* ---------- Reiter ---------- */
 
 function reiterZeigen(name) {
+  // Ohne geöffnete Risikobeurteilung gibt es nur das Dashboard.
+  if (!daten) name = "dashboard";
   aktiverReiter = name;
   document.querySelectorAll("[data-reiter]").forEach((knopf) => {
     const an = knopf.dataset.reiter === name;
     knopf.classList.toggle("aktiv", an);
     knopf.setAttribute("aria-selected", String(an));
+    knopf.disabled = !daten && knopf.dataset.reiter !== "dashboard";
+    if (an && knopf.scrollIntoView) knopf.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
   document.querySelectorAll(".bereich").forEach((bereich) => {
     bereich.hidden = bereich.id !== "reiter-" + name;
   });
+  kopfRendern();
+  if (name === "dashboard") dashboardRendern();
   if (name === "gefaehrdungen") { renderListe(); renderFormular(); }
   if (name === "konformitaet") konformitaetStatusRendern();
   if (name === "bericht") berichtRendern();
+}
+
+/* ---------- Kopfzeile ---------- */
+
+function kopfRendern() {
+  document.getElementById("aktive-analyse").textContent = daten
+    ? "Geöffnet: " + analyseName(daten)
+    : "Keine Risikobeurteilung geöffnet";
+  document.getElementById("btn-export").disabled = !daten;
+}
+
+/* ---------- Dashboard ---------- */
+
+// Ein gestapelter Balken: Anteil der Gefährdungen je PLr-Stufe.
+function verteilungsBalken(titel, zaehlung, summe) {
+  if (!summe) return "";
+  const segmente = zaehlung.filter((z) => z.anzahl).map((z) => {
+    const name = z.plr ? "PLr " + z.plr : "ohne Bewertung";
+    const breit = z.anzahl / summe >= 0.08;
+    return `<span class="segment plr-${z.plr || "leer"}" style="flex-grow:${z.anzahl}"
+      title="${esc(titel)}: ${name} – ${z.anzahl} Gefährdung(en)">${breit ? esc(z.plr || "–") : ""}</span>`;
+  }).join("");
+  return `<div class="verteilung-zeile">
+    <span class="verteilung-titel">${esc(titel)}</span>
+    <div class="verteilung-balken" role="img" aria-label="${esc(titel)}: ${zaehlung.map((z) => `${z.plr ? "PLr " + z.plr : "ohne Bewertung"} ${z.anzahl}`).join(", ")}">${segmente}</div>
+  </div>`;
+}
+
+function dashboardRendern() {
+  const alle = sammlung.analysen;
+  const gs = alle.flatMap((a) => a.daten.gefaehrdungen);
+  const offen = gs.filter((g) => g.status !== "erledigt").length;
+  const nichtAkzeptabel = gs.filter((g) => !g.restrisikoAkzeptabel).length;
+  const bereit = alle.filter((a) => !pruefpunkte(a.daten).length).length;
+
+  const kachel = (titel, wert, art) =>
+    `<div class="kachel${art ? " " + art : ""}"><span class="kachel-wert">${wert}</span><span class="kachel-titel">${esc(titel)}</span></div>`;
+  document.getElementById("dash-kennzahlen").innerHTML =
+    kachel("Risikobeurteilungen", alle.length) +
+    kachel("Gefährdungen", gs.length) +
+    kachel("Gefährdungen offen", offen, offen ? "warnung" : "") +
+    kachel("Restrisiko nicht akzeptabel", nichtAkzeptabel, nichtAkzeptabel ? "warnung" : "") +
+    kachel("Bereit zur Unterschrift", `${bereit} <small>von ${alle.length}</small>`, alle.length && bereit === alle.length ? "ok" : "");
+
+  // PLr-Verteilung vor und nach Maßnahmen über alle Risikobeurteilungen
+  const zaehlen = (plrVon) => [...["a", "b", "c", "d", "e"].map((plr) => ({ plr, anzahl: gs.filter((g) => plrVon(g) === plr).length })),
+    { plr: "", anzahl: gs.filter((g) => !plrVon(g)).length }];
+  const vor = zaehlen((g) => g.plr);
+  const nach = zaehlen((g) => g.nachMassnahmen.plr);
+  const verteilung = document.getElementById("dash-verteilung");
+  verteilung.hidden = !gs.length;
+  if (gs.length) {
+    verteilung.innerHTML = `<h3>PLr-Verteilung aller Gefährdungen</h3>
+      ${verteilungsBalken("vor Maßnahmen", vor, gs.length)}
+      ${verteilungsBalken("nach Maßnahmen", nach, gs.length)}
+      <table class="verteilung-tabelle">
+        <tr><th></th>${vor.map((z) => `<th>${z.plr ? plrMarke(z.plr) : '<span class="plr plr-leer">ohne</span>'}</th>`).join("")}</tr>
+        <tr><th>vor</th>${vor.map((z) => `<td>${z.anzahl}</td>`).join("")}</tr>
+        <tr><th>nach</th>${nach.map((z) => `<td>${z.anzahl}</td>`).join("")}</tr>
+      </table>`;
+  }
+
+  // Karten, neueste Änderung zuerst, gefiltert über das Suchfeld
+  const suche = document.getElementById("dash-suche").value.trim().toLowerCase();
+  const treffer = alle
+    .filter((a) => {
+      const m = a.daten.maschine;
+      return !suche || [m.name, m.typ, m.hersteller, m.seriennummer].join(" ").toLowerCase().includes(suche);
+    })
+    .sort((x, y) => (y.geaendert || "").localeCompare(x.geaendert || ""));
+
+  const karten = document.getElementById("dash-karten");
+  if (!alle.length) {
+    karten.innerHTML = `<div class="platzhalter"><p><strong>Noch keine Risikobeurteilung vorhanden.</strong></p>
+      <p>Lege mit „+ Neue Risikobeurteilung“ die erste an oder importiere eine Datei.</p></div>`;
+  } else if (!treffer.length) {
+    karten.innerHTML = '<div class="platzhalter"><p>Keine Risikobeurteilung passt zur Suche.</p></div>';
+  } else {
+    karten.innerHTML = treffer.map(analyseKarte).join("");
+  }
+}
+
+function analyseKarte(a) {
+  const d = a.daten;
+  const m = d.maschine;
+  const gs = d.gefaehrdungen;
+  const punkte = pruefpunkte(d);
+  const offen = gs.filter((g) => g.status !== "erledigt").length;
+  const hoechste = (liste) => liste.filter(Boolean).sort().pop() || "";
+  const geoeffnet = a.id === sammlung.aktiveId;
+  const status = punkte.length
+    ? `<span class="ampel warnung" title="${esc(punkte.join(" "))}">● In Bearbeitung</span>`
+    : '<span class="ampel ok">✓ Bereit zur Unterschrift</span>';
+  return `<article class="analyse-karte${geoeffnet ? " geoeffnet" : ""}" data-analyse="${esc(a.id)}">
+    <div class="analyse-kopf">
+      <h4>${esc(analyseName(d))}</h4>
+      ${status}
+    </div>
+    <p class="analyse-info">${esc([m.typ, m.hersteller, m.seriennummer ? "SN " + m.seriennummer : ""].filter(Boolean).join(" · ") || "Noch keine Maschinendaten")}</p>
+    <dl class="analyse-zahlen">
+      <div><dt>Gefährdungen</dt><dd>${gs.length}</dd></div>
+      <div><dt>offen</dt><dd>${offen}</dd></div>
+      <div><dt>höchster PLr vor → nach</dt><dd>${plrMarke(hoechste(gs.map((g) => g.plr)))} → ${plrMarke(hoechste(gs.map((g) => g.nachMassnahmen.plr)))}</dd></div>
+    </dl>
+    <p class="analyse-zeit">Geändert: ${esc(zeitDeutsch(a.geaendert))}${geoeffnet ? " · <strong>geöffnet</strong>" : ""}</p>
+    <div class="analyse-knoepfe">
+      <button type="button" class="knopf primaer" data-karte="oeffnen">Öffnen</button>
+      <button type="button" class="knopf" data-karte="kopieren">Kopieren</button>
+      <button type="button" class="knopf" data-karte="export">Export</button>
+      <button type="button" class="knopf gefahr-text" data-karte="loeschen">Löschen</button>
+    </div>
+  </article>`;
+}
+
+function karteKlick(e) {
+  const knopf = e.target.closest("[data-karte]");
+  if (!knopf) return;
+  const id = knopf.closest("[data-analyse]").dataset.analyse;
+  const a = sammlung.analysen.find((x) => x.id === id);
+  if (!a) return;
+
+  switch (knopf.dataset.karte) {
+    case "oeffnen":
+      analyseOeffnen(id);
+      break;
+    case "kopieren": {
+      const kopie = normalisieren(JSON.parse(JSON.stringify(a.daten)));
+      kopie.maschine.name = analyseName(a.daten) + " (Kopie)";
+      analyseHinzufuegen(kopie);
+      sammlungSpeichern();
+      dashboardRendern();
+      meldung("Kopie angelegt.");
+      break;
+    }
+    case "export":
+      dateiHerunterladen(a.daten, dateiname(a.daten));
+      meldung("Export erstellt.");
+      break;
+    case "loeschen": {
+      if (!confirm(`Risikobeurteilung „${analyseName(a.daten)}“ endgültig löschen?\n\nTipp: Vorher mit „Export“ sichern.`)) return;
+      sammlung.analysen = sammlung.analysen.filter((x) => x.id !== id);
+      if (analyse && analyse.id === id) analyseSchliessen();
+      sammlungSpeichern();
+      kopfRendern();
+      reiterZeigen("dashboard");
+      meldung("Risikobeurteilung gelöscht.");
+      break;
+    }
+  }
 }
 
 /* ---------- Reiter 1: Maschine ---------- */
@@ -268,6 +525,7 @@ function maschineEingabe(e) {
   if (el.dataset.maschine) {
     daten.maschine[el.dataset.maschine] = el.value;
     speichern();
+    if (el.dataset.maschine === "name") kopfRendern();
   } else if (el.dataset.grenze) {
     daten.maschine.grenzen[el.dataset.grenze] = el.value;
     speichern();
@@ -292,8 +550,22 @@ function konformitaetEingabe(e) {
 
 // Zeigt, ob die Risikobeurteilung schon so weit ist, dass man unterschreiben kann.
 function konformitaetStatusRendern() {
-  const gs = daten.gefaehrdungen;
-  const m = daten.maschine;
+  const punkte = pruefpunkte(daten);
+  const box = document.getElementById("konf-status");
+  if (!punkte.length) {
+    box.className = "pruefung ok";
+    box.innerHTML = "<strong>Alle Gefährdungen sind erledigt und das Restrisiko ist überall akzeptabel.</strong>";
+  } else {
+    box.className = "pruefung warnung";
+    box.innerHTML = "<strong>Bitte vor dem Unterschreiben klären:</strong><ul>" +
+      punkte.map((p) => `<li>${esc(p)}</li>`).join("") + "</ul>";
+  }
+}
+
+// Liste der Punkte, die vor dem Unterschreiben noch offen sind (leer = bereit).
+function pruefpunkte(d) {
+  const gs = d.gefaehrdungen;
+  const m = d.maschine;
   const punkte = [];
   if (!gs.length) punkte.push("Es sind noch keine Gefährdungen erfasst.");
   const offen = gs.filter((g) => g.status !== "erledigt").length;
@@ -307,16 +579,7 @@ function konformitaetStatusRendern() {
   if (!m.hersteller) fehlend.push("Hersteller");
   if (!m.seriennummer) fehlend.push("Seriennummer");
   if (fehlend.length) punkte.push(`Im Reiter „Maschine“ fehlt: ${fehlend.join(", ")}.`);
-
-  const box = document.getElementById("konf-status");
-  if (!punkte.length) {
-    box.className = "pruefung ok";
-    box.innerHTML = "<strong>Alle Gefährdungen sind erledigt und das Restrisiko ist überall akzeptabel.</strong>";
-  } else {
-    box.className = "pruefung warnung";
-    box.innerHTML = "<strong>Bitte vor dem Unterschreiben klären:</strong><ul>" +
-      punkte.map((p) => `<li>${esc(p)}</li>`).join("") + "</ul>";
-  }
+  return punkte;
 }
 
 /* ---------- Reiter 2: Gefährdungen ---------- */
@@ -633,6 +896,7 @@ function zelle(text) {
 }
 
 function berichtRendern() {
+  if (!daten) return;
   const m = daten.maschine;
   const gs = daten.gefaehrdungen;
   const anzahl = (bedingung) => gs.filter(bedingung).length;
@@ -781,19 +1045,50 @@ function konformitaetHtml() {
 
 /* ---------- Export, Import, Neu ---------- */
 
-function exportieren() {
-  const json = JSON.stringify(daten, null, 2);
-  const blob = new Blob([json], { type: "application/json" });
+function dateiname(d) {
+  const name = (d.maschine.name || "maschine").trim().replace(/[^\wäöüÄÖÜß-]+/g, "_");
+  return `risikobeurteilung_${name}_${heuteIso()}.json`;
+}
+
+function dateiHerunterladen(inhalt, name) {
+  const blob = new Blob([JSON.stringify(inhalt, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-  const name = (daten.maschine.name || "maschine").trim().replace(/[^\wäöüÄÖÜß-]+/g, "_");
   const link = document.createElement("a");
   link.href = url;
-  link.download = `risikobeurteilung_${name}_${heuteIso()}.json`;
+  link.download = name;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Exportiert die geöffnete Risikobeurteilung.
+function exportieren() {
+  if (!daten) return;
+  dateiHerunterladen(daten, dateiname(daten));
   meldung("Export erstellt.");
+}
+
+// Sicherung aller Risikobeurteilungen in einer Datei.
+function alleExportieren() {
+  if (!sammlung.analysen.length) { meldung("Es gibt noch nichts zu exportieren."); return; }
+  dateiHerunterladen({ version: 2, analysen: sammlung.analysen }, `risikobeurteilungen_alle_${heuteIso()}.json`);
+  meldung(`${sammlung.analysen.length} Risikobeurteilung(en) exportiert.`);
+}
+
+// Fügt den Inhalt einer Datei hinzu – vorhandene Daten werden nie ersetzt.
+// Gibt die Anzahl der hinzugefügten Risikobeurteilungen zurück.
+function importDaten(roh) {
+  if (roh && Array.isArray(roh.analysen)) {
+    const neu = sammlungNormalisieren(roh).analysen;
+    neu.forEach((a) => { sammlung.analysen.push({ ...a, id: neueId("a") }); });
+    sammlungSpeichern();
+    reiterZeigen("dashboard");
+    return neu.length;
+  }
+  const a = analyseHinzufuegen(normalisieren(roh));
+  analyseOeffnen(a.id);
+  return 1;
 }
 
 function importieren(datei) {
@@ -801,14 +1096,10 @@ function importieren(datei) {
   const leser = new FileReader();
   leser.onload = () => {
     try {
-      const neu = normalisieren(JSON.parse(leser.result));
-      const hatDaten = daten.gefaehrdungen.length > 0 || daten.maschine.name !== "";
-      if (hatDaten && !confirm("Die aktuellen Daten werden durch die Datei ersetzt. Fortfahren?")) return;
-      daten = neu;
-      aktiveId = daten.gefaehrdungen.length ? daten.gefaehrdungen[0].id : null;
-      speichern();
-      allesRendern();
-      meldung("Import erfolgreich.");
+      const anzahl = importDaten(JSON.parse(leser.result));
+      meldung(anzahl === 1
+        ? "Als neue Risikobeurteilung hinzugefügt."
+        : `${anzahl} Risikobeurteilungen hinzugefügt.`);
     } catch (fehler) {
       alert("Die Datei konnte nicht importiert werden. Bitte eine JSON-Datei wählen, die mit dieser App exportiert wurde.");
     } finally {
@@ -818,23 +1109,25 @@ function importieren(datei) {
   leser.readAsText(datei);
 }
 
-function neuBeginnen() {
-  if (!confirm("Alle Daten löschen und neu beginnen?\n\nTipp: Vorher mit „Export“ sichern.")) return;
-  daten = leereDaten();
-  aktiveId = null;
-  speichern();
-  allesRendern();
-  meldung("Neue Risikobeurteilung begonnen.");
+// Legt eine weitere Risikobeurteilung an. Bestehende bleiben unverändert.
+function analyseAnlegen() {
+  const a = analyseHinzufuegen();
+  analyseOeffnen(a.id, "maschine");
+  document.querySelector('[data-maschine="name"]').focus();
+  meldung("Neue Risikobeurteilung angelegt.");
 }
 
 function allesRendern() {
-  maschineRendern();
-  konformitaetRendern();
-  renderListe();
-  renderFormular();
-  if (aktiverReiter === "bericht") berichtRendern();
+  kopfRendern();
+  if (daten) {
+    maschineRendern();
+    konformitaetRendern();
+    renderListe();
+    renderFormular();
+    if (aktiverReiter === "bericht") berichtRendern();
+  }
+  if (aktiverReiter === "dashboard") dashboardRendern();
 }
-
 /* ---------- Start ---------- */
 
 document.querySelectorAll("[data-reiter]").forEach((knopf) => {
@@ -867,13 +1160,19 @@ document.getElementById("btn-import").addEventListener("click", () => document.g
 document.getElementById("import-datei").addEventListener("change", (e) => {
   if (e.target.files[0]) importieren(e.target.files[0]);
 });
-document.getElementById("btn-neu").addEventListener("click", neuBeginnen);
+document.getElementById("btn-neu").addEventListener("click", analyseAnlegen);
+document.getElementById("btn-neu-dash").addEventListener("click", analyseAnlegen);
+document.getElementById("btn-alle-export").addEventListener("click", alleExportieren);
+document.getElementById("dash-suche").addEventListener("input", dashboardRendern);
+document.getElementById("dash-karten").addEventListener("click", karteKlick);
 document.getElementById("btn-drucken").addEventListener("click", () => {
   berichtRendern();
   window.print();
 });
 window.addEventListener("beforeprint", berichtRendern);
 
-maschineRendern();
-konformitaetRendern();
-reiterZeigen("maschine");
+// Übernommene Daten der früheren Version sofort im neuen Format sichern
+if (sammlung.analysen.length && !localStorage.getItem(SPEICHER_SCHLUESSEL)) sammlungSpeichern();
+
+allesRendern();
+reiterZeigen("dashboard");

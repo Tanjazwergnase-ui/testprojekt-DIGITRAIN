@@ -2,12 +2,14 @@
 
 ## 1. Zweck
 
-Die App hilft dabei, eine **Risikobeurteilung für eine Maschine** zu erstellen. Grundlage sind die
+Die App hilft dabei, **Risikobeurteilungen für Maschinen** zu erstellen und zu verwalten
+(eine Risikobeurteilung je Maschine, beliebig viele). Grundlage sind die
 Maschinenverordnung (EU) 2023/1230, das Vorgehen nach EN ISO 12100 und der Risikograph nach
 EN ISO 13849-1.
 
 Die App führt durch diese Schritte:
 
+0. Im **Dashboard** eine Risikobeurteilung anlegen oder öffnen
 1. Maschine und ihre Grenzen beschreiben
 2. Gefährdungen erfassen (mit Hilfe eines Gefährdungskatalogs)
 3. Risiko **vor Maßnahmen** mit dem Risikograph einschätzen und den nötigen Performance Level (PLr) bestimmen
@@ -49,9 +51,28 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
   Stelle erscheinen als „entfällt“.
   Ein Prüfhinweis im Reiter warnt, solange Gefährdungen offen sind, das Risiko nach
   Maßnahmen fehlt, ein Restrisiko nicht akzeptabel ist oder Maschinendaten fehlen.
+- **Mehrere Risikobeurteilungen:** beliebig viele, alle zusammen im Browser gespeichert.
+  Es ist immer genau eine geöffnet, ihr Name steht in der Kopfzeile.
+- **Nichts wird überschrieben:**
+  - „+ Neu“ legt eine weitere Risikobeurteilung an, bestehende bleiben unverändert.
+  - „Import“ fügt die Datei als neue Risikobeurteilung hinzu (bei einer Gesamtsicherung alle).
+  - Daten der früheren Version (nur eine Risikobeurteilung) werden beim ersten Start
+    übernommen. Der alte Speicher bleibt zusätzlich erhalten.
+  - Unlesbare gespeicherte Daten werden unter einem eigenen Schlüssel gesichert statt überschrieben.
+  - Löschen geht nur einzeln, über die Karte im Dashboard und nach Rückfrage.
+- **Dashboard** (erster Reiter):
+  - Kennzahlen über alle Risikobeurteilungen: Anzahl, Gefährdungen, offen,
+    Restrisiko nicht akzeptabel, bereit zur Unterschrift.
+  - PLr-Verteilung aller Gefährdungen vor und nach Maßnahmen als gestapelte Balken,
+    mit Zahlentabelle darunter.
+  - Eine Karte je Risikobeurteilung: Name, Typ, Hersteller, Seriennummer, Anzahl
+    Gefährdungen und offene, höchster PLr vor → nach, Zeitpunkt der letzten Änderung,
+    Status („In Bearbeitung“ oder „Bereit zur Unterschrift“).
+    Knöpfe: Öffnen, Kopieren, Export, Löschen.
+  - Suchfeld (Name, Typ, Hersteller, Seriennummer). Neueste Änderung zuerst.
 - **Automatisch speichern** im Browser (localStorage).
-- **Export und Import** als JSON-Datei.
-- **Neu beginnen:** alle Daten löschen (mit Rückfrage).
+- **Export:** die geöffnete Risikobeurteilung als JSON-Datei, oder im Dashboard
+  „Alle exportieren“ als Gesamtsicherung.
 
 ### Soll (die zwei sichtbaren Highlights)
 
@@ -71,8 +92,8 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
 
 ### Bewusst nicht
 
-- Keine Verwaltung mehrerer Maschinen (eine Maschine pro Datei)
 - Keine Benutzerkonten, kein Login, kein Server, keine Cloud
+  (die Daten liegen nur im Browser des jeweiligen Geräts)
 - Keine Risikomatrix (nur Risikograph)
 - Keine Berechnung des erreichten PL (Kategorie, MTTFd, DC, CCF) wie in SISTEMA
 - Keine Bilder oder Datei-Anhänge
@@ -84,7 +105,21 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
 
 ## 4. Daten
 
-Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genauso exportiert.
+**Im Browser** (localStorage, Schlüssel `risikobeurteilung-sammlung-v2`) liegt eine Sammlung.
+„Alle exportieren“ erzeugt dasselbe Format (ohne `aktiveId`):
+
+```json
+{
+  "version": 2,
+  "aktiveId": "a…",
+  "analysen": [
+    { "id": "a…", "erstellt": "2026-12-18T09:00:00.000Z", "geaendert": "2026-12-18T09:15:00.000Z",
+      "daten": { "…": "eine Risikobeurteilung, Format siehe unten" } }
+  ]
+}
+```
+
+**Eine Risikobeurteilung** (Inhalt von `daten` und Format von „Export“ einer einzelnen):
 
 ```json
 {
@@ -161,8 +196,10 @@ Reinigung, Wartung/Instandhaltung, Störungsbeseitigung, Außerbetriebnahme.
 
 ## 5. Oberfläche
 
-Eine einzige Seite mit vier Bereichen, umschaltbar über Reiter oben:
+Eine einzige Seite mit fünf Bereichen, umschaltbar über Reiter oben:
 
+- **Dashboard:** Startseite mit Kennzahlen, PLr-Verteilung und den Karten aller
+  Risikobeurteilungen. Ist keine Risikobeurteilung geöffnet, sind die Reiter 1–4 gesperrt.
 1. **Maschine:** Formular mit den Maschinendaten.
 2. **Gefährdungen:** links die Liste aller Gefährdungen (mit PLr-Farbe und Status),
    rechts das Formular der gewählten Gefährdung mit Katalog-Auswahl und den nummerierten
@@ -170,7 +207,8 @@ Eine einzige Seite mit vier Bereichen, umschaltbar über Reiter oben:
 3. **Konformitätserklärung:** Prüfhinweis oben, darunter die Angaben für die Erklärung.
 4. **Bericht:** Vorschau der Druckansicht mit Knopf „Drucken / als PDF speichern".
 
-Oben rechts immer sichtbar: „Export", „Import", „Neu".
+Oben rechts immer sichtbar: „Export“ (geöffnete Risikobeurteilung), „Import“, „+ Neu“.
+Darunter links: „Geöffnet: <Name der Maschine>“.
 
 **Farben für PLr:** a und b grün, c gelb, d orange, e rot.
 Sachliches, ruhiges Design, gut lesbar.
@@ -179,7 +217,8 @@ Sachliches, ruhiges Design, gut lesbar.
 - **Computer (über 900 px):** Liste und Formular nebeneinander.
 - **Tablet (bis 900 px):** alles untereinander. Nach dem Antippen einer Gefährdung springt
   die Seite zum Formular, der Knopf „↑ Zur Liste“ führt zurück.
-- **Smartphone (bis 600 px):** vier gleich breite Reiter mit kurzen Namen, große Knöpfe,
+- **Smartphone (bis 600 px):** Reiter mit kurzen Namen (Leiste seitlich wischbar), große Knöpfe,
+  Dashboard-Kacheln zweispaltig, Karten untereinander,
   Eingabefelder mit 16 px Schrift (kein Hineinzoomen auf dem iPhone). Im Bericht werden
   Tabellen zweispaltig, die breite Gefährdungstabelle lässt sich seitlich wischen.
 - Der gedruckte Bericht sieht auf allen Geräten gleich aus (A4).
@@ -196,8 +235,9 @@ Sachliches, ruhiges Design, gut lesbar.
 - Keine Passwörter oder Schlüssel in Dateien.
 - **Grenze:** Die App ist ein Hilfsmittel. Sie ersetzt nicht die Fachkenntnis und
   nicht die Verantwortung des Herstellers. Im Bericht steht dazu ein kurzer Hinweis.
-- **Grenze:** Daten im localStorage gehören nur zu diesem Browser auf diesem Computer.
-  Zum Sichern muss man exportieren.
+- **Grenze:** Daten im localStorage gehören nur zu diesem Browser auf diesem Gerät.
+  Löscht man die Browserdaten, sind sie weg. Zum Sichern „Alle exportieren“ nutzen.
+  Ein Browser speichert meist etwa 5 MB, das reicht für viele hundert Risikobeurteilungen.
 
 ## 7. Abnahmekriterien
 
@@ -211,9 +251,10 @@ Sachliches, ruhiges Design, gut lesbar.
    und kann geändert werden. Jede der 10 Gruppen hat mindestens 3 Einträge.
 8. **Bericht:** Die Druckvorschau zeigt Deckblatt und Tabelle ohne Reiter und Knöpfe.
    Speichern als PDF über den Browser funktioniert.
-9. Export erzeugt eine JSON-Datei. Nach „Neu" und anschließendem Import dieser Datei
-   sind alle Daten wieder genau wie vorher da.
-10. „Neu" fragt vorher nach und löscht erst nach Bestätigung.
+9. Export erzeugt eine JSON-Datei. Import dieser Datei legt eine neue Risikobeurteilung
+   mit genau denselben Daten an. Alle vorhandenen bleiben unverändert.
+10. Löschen einer Risikobeurteilung fragt vorher nach und löscht erst nach Bestätigung,
+    und nur diese eine.
 11. Es werden keine Dateien aus dem Internet geladen.
 12. **Risiko nach Maßnahmen:** Für alle 8 Kombinationen zeigt der zweite Risikograph den
     richtigen PLr. Das Risiko vor Maßnahmen bleibt dabei unverändert.
@@ -228,3 +269,11 @@ Sachliches, ruhiges Design, gut lesbar.
 18. **Smartphone:** Bei 360 px und 390 px Breite ist kein Reiter breiter als der Bildschirm.
     Alle Funktionen sind bedienbar.
 19. Auf dem Tablet stehen Liste und Formular untereinander, „↑ Zur Liste“ funktioniert.
+20. **Mehrere Risikobeurteilungen:** „+ Neu“ legt eine weitere an. Die bisherigen bleiben
+    unverändert und sind nach dem Neuladen noch da.
+21. **Dashboard:** Die Kennzahlen und die PLr-Verteilung stimmen mit den Daten aller
+    Risikobeurteilungen überein. Jede hat eine Karte, die geöffnete ist markiert.
+22. „Öffnen“ wechselt zur gewählten Risikobeurteilung, „Kopieren“ legt eine Kopie mit dem
+    Zusatz „(Kopie)“ an, die Suche filtert die Karten.
+23. „Alle exportieren“ und anschließender Import fügen alle Risikobeurteilungen zusätzlich hinzu.
+24. Daten der früheren Version werden beim ersten Start als Risikobeurteilung übernommen.

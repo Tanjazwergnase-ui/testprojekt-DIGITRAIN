@@ -123,7 +123,7 @@ label {
   margin-bottom: 12px;
 }
 
-input[type="text"], input[type="date"], select, textarea {
+input[type="text"], input[type="date"], input[type="search"], select, textarea {
   font: inherit;
   font-size: 0.95rem;
   font-weight: 400;
@@ -487,6 +487,125 @@ input:focus, select:focus, textarea:focus {
 .unterschrift-tabelle.konf-unterschrift th:first-child { width: 28%; }
 .konf-verantwortung { margin: 14px 0 0; font-size: 0.8rem; color: var(--text-leise); }
 
+/* ---------- Kopfzeile: geöffnete Risikobeurteilung ---------- */
+
+.aktive-analyse {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.knopf:disabled, .reiter button:disabled { opacity: 0.4; cursor: not-allowed; }
+.knopf:disabled:hover { border-color: var(--rand); }
+
+/* ---------- Dashboard ---------- */
+
+.dashboard { max-width: 1200px; margin: 0 auto; }
+.dash-kopf, .dash-liste-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.dash-knoepfe { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-liste-kopf { margin: 24px 0 12px; }
+.dash-liste-kopf h3 { margin: 0; }
+.dash-liste-kopf input { max-width: 340px; }
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.kachel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+.kachel-wert { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.kachel-wert small { font-size: 0.9rem; font-weight: 600; color: var(--text-leise); }
+.kachel-titel { font-size: 0.82rem; color: var(--text-leise); }
+.kachel.warnung { border-left: 4px solid var(--plr-d); }
+.kachel.ok { border-left: 4px solid var(--plr-a); }
+
+/* PLr-Verteilung: gestapelte Balken mit 2px Abstand zwischen den Segmenten */
+.verteilung h3 { margin-bottom: 14px; }
+.verteilung-zeile {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.verteilung-titel { font-size: 0.85rem; font-weight: 600; color: var(--text-leise); }
+.verteilung-balken { display: flex; gap: 2px; height: 26px; }
+.segment {
+  flex-basis: 0;
+  min-width: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: default;
+}
+.segment:first-child { border-radius: 4px 0 0 4px; }
+.segment:last-child { border-radius: 0 4px 4px 0; }
+.segment:only-child { border-radius: 4px; }
+.segment.plr-c { color: #3d2f00; }
+.segment.plr-leer { color: var(--text-leise); }
+.segment:hover { filter: brightness(0.92); }
+.verteilung-tabelle { border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+.verteilung-tabelle th, .verteilung-tabelle td { padding: 4px 10px; text-align: center; }
+.verteilung-tabelle th:first-child { text-align: left; color: var(--text-leise); font-weight: 600; }
+.verteilung-tabelle .plr { min-width: 0; }
+
+/* Karten der einzelnen Risikobeurteilungen */
+.dash-karten {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+.analyse-karte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+}
+.analyse-karte.geoeffnet { border-color: var(--primaer); box-shadow: 0 0 0 2px var(--primaer-hell); }
+.analyse-kopf { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.analyse-kopf h4 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.analyse-info, .analyse-zeit { margin: 0; font-size: 0.82rem; color: var(--text-leise); }
+.analyse-zahlen { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0; }
+.analyse-zahlen dt { font-size: 0.75rem; color: var(--text-leise); }
+.analyse-zahlen dd { margin: 0; font-weight: 700; }
+.analyse-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.analyse-knoepfe .knopf { padding: 6px 12px; }
+
+.ampel {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ampel.ok { background: #e6f4ea; color: #1e7b34; }
+.ampel.warnung { background: #fff4e0; color: #8a5200; }
+
 /* ---------- Automatische Anpassung an das Gerät ---------- */
 
 /* Knopf „Zur Liste“ und Wisch-Hinweis gibt es nur auf schmalen Bildschirmen */
@@ -517,9 +636,10 @@ input:focus, select:focus, textarea:focus {
   .untertitel { font-size: 0.72rem; }
   .aktionen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-  /* Reiter: vier gleich breite Felder, Nummer über dem Namen */
-  .reiter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; gap: 0; }
-  .reiter button { padding: 8px 2px 10px; font-size: 0.78rem; text-align: center; line-height: 1.2; }
+  /* Reiter: Nummer über dem Namen; passen sie nicht ganz, lässt sich die Leiste seitlich wischen */
+  .reiter { display: flex; overflow-x: auto; padding: 0; gap: 0; scrollbar-width: none; }
+  .reiter::-webkit-scrollbar { display: none; }
+  .reiter button { flex: 1 0 auto; padding: 8px 6px 10px; font-size: 0.74rem; text-align: center; line-height: 1.2; }
   .reiter-nr { display: block; font-size: 0.7rem; }
   .nur-breit { display: none; }
 
@@ -528,7 +648,7 @@ input:focus, select:focus, textarea:focus {
   h3 .quelle { display: block; margin: 2px 0 0; }
 
   /* 16px verhindert, dass iPhones beim Antippen hineinzoomen */
-  input[type="text"], input[type="date"], select, textarea { font-size: 16px; }
+  input[type="text"], input[type="date"], input[type="search"], select, textarea { font-size: 16px; }
   .knopf { padding: 10px 12px; }
   .sfp-option { padding: 10px; }
 
@@ -553,6 +673,18 @@ input:focus, select:focus, textarea:focus {
   .konf-titel { font-size: 1.2rem; }
 
   .meldung { left: 12px; right: 12px; bottom: 12px; transform: none; text-align: center; }
+
+  /* Dashboard */
+  .dash-knoepfe { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dash-liste-kopf input { max-width: none; }
+  .kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kachel { padding: 10px 12px; }
+  .kachel-wert { font-size: 1.4rem; }
+  .verteilung-zeile { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .verteilung-tabelle th, .verteilung-tabelle td { padding: 4px 3px; font-size: 0.75rem; }
+  .verteilung-tabelle .plr { padding: 1px 4px; font-size: 0.62rem; }
+  .dash-karten { grid-template-columns: minmax(0, 1fr); }
+  .analyse-knoepfe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- Druck: nur der Bericht ---------- */
@@ -565,7 +697,7 @@ input:focus, select:focus, textarea:focus {
   .wisch-hinweis { display: none !important; }
   .gef-tabelle { min-width: 0; }
   .kopf, .reiter, .bericht-leiste, .meldung,
-  #reiter-maschine, #reiter-gefaehrdungen, #reiter-konformitaet { display: none !important; }
+  #reiter-dashboard, #reiter-maschine, #reiter-gefaehrdungen, #reiter-konformitaet { display: none !important; }
   .konf-dokument { border: none; padding: 0; }
 
   main { padding: 0; }

@@ -13,7 +13,8 @@ Die App führt durch diese Schritte:
 3. Risiko **vor Maßnahmen** mit dem Risikograph einschätzen und den nötigen Performance Level (PLr) bestimmen
 4. Schutzmaßnahmen festlegen
 5. Risiko **nach Maßnahmen** erneut mit dem Risikograph einschätzen
-6. Ergebnis als Bericht drucken oder als PDF speichern
+6. Angaben für die **EU-Konformitätserklärung** erfassen
+7. Ergebnis als Bericht (mit Konformitätserklärung) drucken oder als PDF speichern
 
 ## 2. Nutzer
 
@@ -39,6 +40,15 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
   3. Benutzerinformation) und Beschreibung.
 - **Status und Restrisiko:** Pro Gefährdung Status „offen" oder „erledigt" und ein Feld
   „Restrisiko akzeptabel: ja/nein" mit Begründung.
+- **EU-Konformitätserklärung** nach Verordnung (EU) 2023/1230, Anhang V:
+  eigener Reiter für die Angaben (Anschrift des Herstellers, Bevollmächtigter,
+  Person für die technischen Unterlagen, Handelsbezeichnung, Funktion, weitere
+  EU-Rechtsvorschriften, angewandte Normen, notifizierte Stelle, Ort, Datum,
+  unterzeichnende Person und Funktion). Name, Typ, Seriennummer und Hersteller
+  kommen aus den Maschinendaten. Leere Angaben zu Bevollmächtigtem und notifizierter
+  Stelle erscheinen als „entfällt“.
+  Ein Prüfhinweis im Reiter warnt, solange Gefährdungen offen sind, das Risiko nach
+  Maßnahmen fehlt, ein Restrisiko nicht akzeptabel ist oder Maschinendaten fehlen.
 - **Automatisch speichern** im Browser (localStorage).
 - **Export und Import** als JSON-Datei.
 - **Neu beginnen:** alle Daten löschen (mit Rückfrage).
@@ -55,7 +65,8 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
    Übersicht der PLr-Verteilung vor und nach Maßnahmen,
    Tabelle aller Gefährdungen mit Risiko vor Maßnahmen, Maßnahmen, Risiko nach Maßnahmen,
    Status und Restrisiko,
-   sowie Datum und Platz für Unterschrift. Über den Druckdialog des Browsers lässt sich
+   sowie Datum und Platz für Unterschrift. Auf einer eigenen Seite folgt die
+   EU-Konformitätserklärung. Über den Druckdialog des Browsers lässt sich
    der Bericht auch als PDF speichern.
 
 ### Bewusst nicht
@@ -67,6 +78,9 @@ arbeiten, ohne lange Erklärungen. Kurze Hilfetexte direkt am Feld reichen.
 - Keine Bilder oder Datei-Anhänge
 - Keine Mehrsprachigkeit (nur Deutsch)
 - Keine Prüfung, ob die Beurteilung rechtlich vollständig ist
+- Keine Auswahl des Konformitätsbewertungsverfahrens und keine Erstellung der
+  technischen Unterlagen (die Konformitätserklärung ist nur ein Formular)
+- Keine Einbauerklärung für unvollständige Maschinen
 
 ## 4. Daten
 
@@ -85,6 +99,20 @@ Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genaus
     "verwendung": "",
     "fehlanwendung": "",
     "grenzen": { "verwendung": "", "raum": "", "zeit": "" }
+  },
+  "konformitaet": {
+    "herstellerAnschrift": "",
+    "bevollmaechtigter": "",
+    "dokumentation": "",
+    "handelsname": "",
+    "maschinenFunktion": "",
+    "weitereRechtsakte": "",
+    "normen": "",
+    "notifizierteStelle": "",
+    "ort": "",
+    "datum": "",
+    "unterzeichner": "",
+    "unterzeichnerFunktion": ""
   },
   "gefaehrdungen": [
     {
@@ -113,6 +141,7 @@ Alles liegt in einem JSON-Objekt. Es wird im localStorage gespeichert und genaus
 `s`, `f`, `p` und `plr` beschreiben das Risiko **vor** den Maßnahmen,
 `nachMassnahmen` das Risiko **nach** den Maßnahmen. Ältere Dateien ohne `nachMassnahmen`
 lassen sich weiter importieren, der zweite Risikograph ist dann leer.
+Fehlt `konformitaet` in einer älteren Datei, sind die Felder der Konformitätserklärung leer.
 
 **Lebensphasen (Auswahl):** Transport, Montage/Inbetriebnahme, Betrieb, Einrichten,
 Reinigung, Wartung/Instandhaltung, Störungsbeseitigung, Außerbetriebnahme.
@@ -132,13 +161,14 @@ Reinigung, Wartung/Instandhaltung, Störungsbeseitigung, Außerbetriebnahme.
 
 ## 5. Oberfläche
 
-Eine einzige Seite mit drei Bereichen, umschaltbar über Reiter oben:
+Eine einzige Seite mit vier Bereichen, umschaltbar über Reiter oben:
 
 1. **Maschine:** Formular mit den Maschinendaten.
 2. **Gefährdungen:** links die Liste aller Gefährdungen (mit PLr-Farbe und Status),
    rechts das Formular der gewählten Gefährdung mit Katalog-Auswahl und den nummerierten
    Schritten 1. Risiko vor Maßnahmen, 2. Schutzmaßnahmen, 3. Risiko nach Maßnahmen.
-3. **Bericht:** Vorschau der Druckansicht mit Knopf „Drucken / als PDF speichern".
+3. **Konformitätserklärung:** Prüfhinweis oben, darunter die Angaben für die Erklärung.
+4. **Bericht:** Vorschau der Druckansicht mit Knopf „Drucken / als PDF speichern".
 
 Oben rechts immer sichtbar: „Export", „Import", „Neu".
 
@@ -152,6 +182,8 @@ Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bilds
 - Läuft durch Doppelklick auf `index.html` in einem aktuellen Browser (Chrome, Edge, Firefox).
 - Funktioniert ohne Internet.
 - Druckansicht über CSS `@media print`.
+- CSS- und JS-Dateien werden mit Versionsnummer eingebunden (z. B. `app.js?v=3`).
+  Bei jeder Änderung die Nummer erhöhen, damit Browser nicht die alte Version zeigen.
 - Keine Passwörter oder Schlüssel in Dateien.
 - **Grenze:** Die App ist ein Hilfsmittel. Sie ersetzt nicht die Fachkenntnis und
   nicht die Verantwortung des Herstellers. Im Bericht steht dazu ein kurzer Hinweis.
@@ -179,3 +211,8 @@ Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bilds
 13. Der Vergleich zeigt „gesenkt“, „nicht gesenkt“ oder „höher“ passend zu den beiden PLr.
 14. Liste und Bericht zeigen das Risiko vor und nach Maßnahmen. Der Bericht passt
     auf eine A4-Seite in der Breite.
+15. **Konformitätserklärung:** Die Angaben aus dem Reiter erscheinen im Bericht auf einer
+    eigenen Seite, zusammen mit Name, Typ, Seriennummer und Hersteller aus den Maschinendaten,
+    dem Hinweis auf Verordnung (EU) 2023/1230 und dem Satz zur alleinigen Verantwortung des Herstellers.
+16. Leere Angaben zu Bevollmächtigtem und notifizierter Stelle erscheinen als „entfällt“.
+17. Der Prüfhinweis warnt, solange Gefährdungen offen sind oder Restrisiken nicht akzeptabel sind.

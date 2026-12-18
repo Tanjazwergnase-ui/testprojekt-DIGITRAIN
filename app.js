@@ -51,6 +51,13 @@ const MASSNAHMEN_ARTEN = [
   { wert: "benutzerinfo", label: "3. Benutzerinformation" }
 ];
 
+// Felder der EU-Konformitätserklärung (Verordnung (EU) 2023/1230, Anhang V)
+const KONFORMITAET_FELDER = [
+  "herstellerAnschrift", "bevollmaechtigter", "dokumentation",
+  "handelsname", "maschinenFunktion", "weitereRechtsakte", "normen",
+  "notifizierteStelle", "ort", "datum", "unterzeichner", "unterzeichnerFunktion"
+];
+
 /* ---------- Zustand ---------- */
 
 let daten = datenLaden();
@@ -126,8 +133,15 @@ function leereDaten() {
       datum: heuteIso(), verwendung: "", fehlanwendung: "",
       grenzen: { verwendung: "", raum: "", zeit: "" }
     },
+    konformitaet: leereKonformitaet(),
     gefaehrdungen: []
   };
+}
+
+function leereKonformitaet() {
+  const k = {};
+  KONFORMITAET_FELDER.forEach((feld) => { k[feld] = ""; });
+  return k;
 }
 
 function neueGefaehrdung() {
@@ -160,6 +174,12 @@ function normalisieren(roh) {
       fehlanwendung: text(m.fehlanwendung),
       grenzen: { verwendung: text(g.verwendung), raum: text(g.raum), zeit: text(g.zeit) }
     },
+    konformitaet: (() => {
+      const quelle = istObjekt(roh.konformitaet) ? roh.konformitaet : {};
+      const k = {};
+      KONFORMITAET_FELDER.forEach((feld) => { k[feld] = text(quelle[feld]); });
+      return k;
+    })(),
     gefaehrdungen: roh.gefaehrdungen.filter(istObjekt).map((x) => {
       let id = text(x.id);
       if (!id || vergebeneIds.has(id)) id = neueId();
@@ -228,6 +248,7 @@ function reiterZeigen(name) {
     bereich.hidden = bereich.id !== "reiter-" + name;
   });
   if (name === "gefaehrdungen") { renderListe(); renderFormular(); }
+  if (name === "konformitaet") konformitaetStatusRendern();
   if (name === "bericht") berichtRendern();
 }
 
@@ -250,6 +271,51 @@ function maschineEingabe(e) {
   } else if (el.dataset.grenze) {
     daten.maschine.grenzen[el.dataset.grenze] = el.value;
     speichern();
+  }
+}
+
+/* ---------- Reiter 3: Konformitätserklärung ---------- */
+
+function konformitaetRendern() {
+  document.querySelectorAll("[data-konf]").forEach((el) => {
+    el.value = daten.konformitaet[el.dataset.konf] ?? "";
+  });
+  konformitaetStatusRendern();
+}
+
+function konformitaetEingabe(e) {
+  const feld = e.target.dataset.konf;
+  if (!feld) return;
+  daten.konformitaet[feld] = e.target.value;
+  speichern();
+}
+
+// Zeigt, ob die Risikobeurteilung schon so weit ist, dass man unterschreiben kann.
+function konformitaetStatusRendern() {
+  const gs = daten.gefaehrdungen;
+  const m = daten.maschine;
+  const punkte = [];
+  if (!gs.length) punkte.push("Es sind noch keine Gefährdungen erfasst.");
+  const offen = gs.filter((g) => g.status !== "erledigt").length;
+  if (offen) punkte.push(`${offen} Gefährdung(en) noch offen.`);
+  const ohneNachher = gs.filter((g) => !g.nachMassnahmen.plr).length;
+  if (ohneNachher) punkte.push(`${ohneNachher} Gefährdung(en) ohne Risikoeinschätzung nach Maßnahmen.`);
+  const nichtAkzeptabel = gs.filter((g) => !g.restrisikoAkzeptabel).length;
+  if (nichtAkzeptabel) punkte.push(`${nichtAkzeptabel} Gefährdung(en) mit nicht akzeptablem Restrisiko.`);
+  const fehlend = [];
+  if (!m.name) fehlend.push("Name der Maschine");
+  if (!m.hersteller) fehlend.push("Hersteller");
+  if (!m.seriennummer) fehlend.push("Seriennummer");
+  if (fehlend.length) punkte.push(`Im Reiter „Maschine“ fehlt: ${fehlend.join(", ")}.`);
+
+  const box = document.getElementById("konf-status");
+  if (!punkte.length) {
+    box.className = "pruefung ok";
+    box.innerHTML = "<strong>Alle Gefährdungen sind erledigt und das Restrisiko ist überall akzeptabel.</strong>";
+  } else {
+    box.className = "pruefung warnung";
+    box.innerHTML = "<strong>Bitte vor dem Unterschreiben klären:</strong><ul>" +
+      punkte.map((p) => `<li>${esc(p)}</li>`).join("") + "</ul>";
   }
 }
 
@@ -645,7 +711,62 @@ function berichtRendern() {
       <p class="hinweis">Hinweis: Diese Risikobeurteilung wurde mit einem Hilfsmittel erstellt. Es ersetzt weder
         die Fachkenntnis der beteiligten Personen noch die Verantwortung des Herstellers für die
         Sicherheit der Maschine und die Vollständigkeit der Beurteilung.</p>
-    </div>`;
+    </div>
+
+    ${konformitaetHtml()}`;
+}
+
+// EU-Konformitätserklärung nach Verordnung (EU) 2023/1230, Anhang V
+function konformitaetHtml() {
+  const m = daten.maschine;
+  const k = daten.konformitaet;
+  const oderEntfaellt = (wert) => (wert ? `<span class="umbruch">${esc(wert)}</span>` : "entfällt");
+  const herstellerText = [m.hersteller, k.herstellerAnschrift].filter(Boolean).join("\n");
+
+  return `<div class="bericht-teil konformitaet">
+    <h2>6. EU-Konformitätserklärung</h2>
+    <div class="konf-dokument">
+      <p class="konf-titel">EU-Konformitätserklärung</p>
+      <p class="konf-untertitel">gemäß Verordnung (EU) 2023/1230 über Maschinen, Anhang V</p>
+
+      <table class="daten-tabelle konf-tabelle">
+        <tr><th>1. Hersteller</th><td>${zelle(herstellerText)}</td></tr>
+        <tr><th>2. Bevollmächtigter</th><td>${oderEntfaellt(k.bevollmaechtigter)}</td></tr>
+        <tr><th>3. Zusammenstellung der technischen Unterlagen</th><td>${zelle(k.dokumentation)}</td></tr>
+        <tr><th>4. Beschreibung und Identifizierung der Maschine</th><td>
+          <table class="konf-innen">
+            <tr><td>Bezeichnung</td><td>${zelle(m.name)}</td></tr>
+            <tr><td>Handelsbezeichnung</td><td>${zelle(k.handelsname)}</td></tr>
+            <tr><td>Typ / Modell</td><td>${zelle(m.typ)}</td></tr>
+            <tr><td>Seriennummer</td><td>${zelle(m.seriennummer)}</td></tr>
+            <tr><td>Funktion</td><td>${zelle(k.maschinenFunktion)}</td></tr>
+          </table>
+        </td></tr>
+      </table>
+
+      <p class="konf-erklaerung">Der Hersteller erklärt hiermit, dass die oben beschriebene Maschine
+        allen einschlägigen Bestimmungen der <strong>Verordnung (EU) 2023/1230</strong> entspricht.</p>
+      ${k.weitereRechtsakte ? `<p class="konf-erklaerung">Die Maschine entspricht außerdem den einschlägigen
+        Bestimmungen folgender Rechtsvorschriften der Union:<br><span class="umbruch">${esc(k.weitereRechtsakte)}</span></p>` : ""}
+
+      <table class="daten-tabelle konf-tabelle">
+        <tr><th>5. Notifizierte Stelle und Bescheinigung</th><td>${oderEntfaellt(k.notifizierteStelle)}</td></tr>
+        <tr><th>6. Angewandte harmonisierte Normen und technische Spezifikationen</th><td>${zelle(k.normen)}</td></tr>
+      </table>
+
+      <table class="unterschrift-tabelle konf-unterschrift">
+        <tr><th>Ort, Datum</th><th>Name, Funktion</th><th>Unterschrift</th></tr>
+        <tr>
+          <td>${esc([k.ort, datumDeutsch(k.datum)].filter(Boolean).join(", "))}</td>
+          <td>${esc(k.unterzeichner)}${k.unterzeichnerFunktion ? `<br><span class="klein">${esc(k.unterzeichnerFunktion)}</span>` : ""}</td>
+          <td></td>
+        </tr>
+      </table>
+
+      <p class="konf-verantwortung">Die alleinige Verantwortung für die Ausstellung dieser
+        Konformitätserklärung trägt der Hersteller.</p>
+    </div>
+  </div>`;
 }
 
 /* ---------- Export, Import, Neu ---------- */
@@ -698,6 +819,7 @@ function neuBeginnen() {
 
 function allesRendern() {
   maschineRendern();
+  konformitaetRendern();
   renderListe();
   renderFormular();
   if (aktiverReiter === "bericht") berichtRendern();
@@ -710,6 +832,7 @@ document.querySelectorAll("[data-reiter]").forEach((knopf) => {
 });
 
 document.getElementById("reiter-maschine").addEventListener("input", maschineEingabe);
+document.getElementById("reiter-konformitaet").addEventListener("input", konformitaetEingabe);
 
 const formular = document.getElementById("gef-formular");
 formular.addEventListener("input", formularEingabe);
@@ -738,4 +861,5 @@ document.getElementById("btn-drucken").addEventListener("click", () => {
 window.addEventListener("beforeprint", berichtRendern);
 
 maschineRendern();
+konformitaetRendern();
 reiterZeigen("maschine");

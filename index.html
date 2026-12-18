@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Risikobeurteilung nach Maschinenverordnung</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="kopf">
@@ -23,7 +23,8 @@
   <nav class="reiter" role="tablist">
     <button type="button" role="tab" data-reiter="maschine">1. Maschine</button>
     <button type="button" role="tab" data-reiter="gefaehrdungen">2. Gefährdungen</button>
-    <button type="button" role="tab" data-reiter="bericht">3. Bericht</button>
+    <button type="button" role="tab" data-reiter="konformitaet">3. Konformitätserklärung</button>
+    <button type="button" role="tab" data-reiter="bericht">4. Bericht</button>
   </nav>
 
   <main>
@@ -88,7 +89,64 @@
       </div>
     </section>
 
-    <!-- Reiter 3: Bericht -->
+    <!-- Reiter 3: Konformitätserklärung -->
+    <section id="reiter-konformitaet" class="bereich" hidden>
+      <div class="inhalt-schmal">
+        <div id="konf-status" class="pruefung"></div>
+
+        <p class="erklaerung">Diese Angaben erscheinen im Bericht als EU-Konformitätserklärung nach
+          Verordnung (EU) 2023/1230, Anhang V. Name, Typ, Seriennummer und Hersteller werden aus dem
+          Reiter „Maschine“ übernommen.</p>
+
+        <section class="karte">
+          <h3>Hersteller und Bevollmächtigte</h3>
+          <label>Anschrift des Herstellers
+            <textarea data-konf="herstellerAnschrift" rows="3" placeholder="Straße, PLZ Ort, Land"></textarea>
+          </label>
+          <label>Bevollmächtigter (falls vorhanden)
+            <textarea data-konf="bevollmaechtigter" rows="2" placeholder="Name und Anschrift – leer lassen, wenn es keinen gibt"></textarea>
+          </label>
+          <label>Person, die bevollmächtigt ist, die technischen Unterlagen zusammenzustellen
+            <textarea data-konf="dokumentation" rows="2" placeholder="Name und Anschrift (muss in der EU ansässig sein)"></textarea>
+          </label>
+        </section>
+
+        <section class="karte">
+          <h3>Maschine</h3>
+          <label>Handelsbezeichnung<input type="text" data-konf="handelsname" placeholder="z. B. FlexBend 200"></label>
+          <label>Funktion der Maschine
+            <textarea data-konf="maschinenFunktion" rows="2" placeholder="z. B. Biegen von Blechen"></textarea>
+          </label>
+        </section>
+
+        <section class="karte">
+          <h3>Rechtsvorschriften und Normen</h3>
+          <label>Weitere EU-Rechtsvorschriften, die erfüllt werden
+            <textarea data-konf="weitereRechtsakte" rows="2" placeholder="z. B. Richtlinie 2014/30/EU (EMV)"></textarea>
+          </label>
+          <label>Angewandte harmonisierte Normen und technische Spezifikationen
+            <textarea data-konf="normen" rows="3" placeholder="z. B. EN ISO 12100, EN ISO 13849-1, EN 60204-1 – jeweils mit Ausgabe"></textarea>
+          </label>
+          <label>Notifizierte Stelle und Bescheinigung (falls beteiligt)
+            <textarea data-konf="notifizierteStelle" rows="2" placeholder="Name, Anschrift, Kennnummer, Nummer der Bescheinigung – leer lassen, wenn nicht beteiligt"></textarea>
+          </label>
+        </section>
+
+        <section class="karte">
+          <h3>Unterzeichnung</h3>
+          <div class="zeile zwei">
+            <label>Ort<input type="text" data-konf="ort"></label>
+            <label>Datum<input type="date" data-konf="datum"></label>
+          </div>
+          <div class="zeile zwei">
+            <label>Name der unterzeichnenden Person<input type="text" data-konf="unterzeichner"></label>
+            <label>Funktion<input type="text" data-konf="unterzeichnerFunktion" placeholder="z. B. Geschäftsführer"></label>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Reiter 4: Bericht -->
     <section id="reiter-bericht" class="bereich" hidden>
       <div class="bericht-leiste">
         <span>Vorschau des Berichts. Im Druckdialog kannst du auch „Als PDF speichern“ wählen.</span>
@@ -100,7 +158,7 @@
 
   <div id="meldung" class="meldung" role="status" hidden></div>
 
-  <script src="katalog.js"></script>
-  <script src="app.js"></script>
+  <script src="katalog.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

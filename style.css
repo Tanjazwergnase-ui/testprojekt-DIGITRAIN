@@ -459,6 +459,34 @@ input:focus, select:focus, textarea:focus {
   print-color-adjust: exact;
 }
 
+/* ---------- Konformitätserklärung ---------- */
+
+.erklaerung { color: var(--text-leise); font-size: 0.9rem; margin: 0 0 16px; }
+
+.pruefung {
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.pruefung ul { margin: 6px 0 0; padding-left: 20px; }
+.pruefung.ok { background: #e6f4ea; color: #1e7b34; border: 1px solid #b7dfc2; }
+.pruefung.warnung { background: #fff4e0; color: #8a5200; border: 1px solid #f3d29b; }
+
+.konf-dokument { border: 1px solid var(--rand); padding: 20px 24px; }
+.konf-titel { margin: 0; font-size: 1.4rem; font-weight: 800; text-align: center; }
+.konf-untertitel { margin: 2px 0 16px; text-align: center; color: var(--text-leise); }
+.konf-tabelle th { width: 32%; }
+.konf-tabelle { margin-bottom: 12px; }
+.bericht .konf-innen { width: 100%; }
+.bericht .konf-innen td { border: none; padding: 2px 0; }
+.bericht .konf-innen td:first-child { width: 38%; color: var(--text-leise); }
+.konf-erklaerung { margin: 12px 0; }
+.konf-unterschrift { margin-top: 16px; }
+.konf-unterschrift td { height: 56px; }
+.unterschrift-tabelle.konf-unterschrift th:first-child { width: 28%; }
+.konf-verantwortung { margin: 14px 0 0; font-size: 0.8rem; color: var(--text-leise); }
+
 /* ---------- Kleine Bildschirme ---------- */
 
 @media (max-width: 900px) {
@@ -475,7 +503,8 @@ input:focus, select:focus, textarea:focus {
 
   body { background: #fff; font-size: 10pt; }
   .kopf, .reiter, .bericht-leiste, .meldung,
-  #reiter-maschine, #reiter-gefaehrdungen { display: none !important; }
+  #reiter-maschine, #reiter-gefaehrdungen, #reiter-konformitaet { display: none !important; }
+  .konf-dokument { border: none; padding: 0; }
 
   main { padding: 0; }
   #reiter-bericht, #reiter-bericht[hidden] { display: block !important; }

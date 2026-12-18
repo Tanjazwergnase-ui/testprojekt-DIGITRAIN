@@ -422,7 +422,10 @@ function renderFormular() {
   box.innerHTML = `
     <div class="formular-kopf">
       <h2>Gefährdung ${nr}</h2>
-      <button type="button" class="knopf gefahr-text" data-aktion="gef-loeschen">Gefährdung löschen</button>
+      <div class="formular-knoepfe">
+        <button type="button" class="knopf zur-liste" data-aktion="zur-liste">↑ Zur Liste</button>
+        <button type="button" class="knopf gefahr-text" data-aktion="gef-loeschen">Gefährdung löschen</button>
+      </div>
     </div>
 
     <section class="karte katalog-karte">
@@ -579,6 +582,10 @@ function formularKlick(e) {
   if (!g) return;
 
   switch (knopf.dataset.aktion) {
+    case "zur-liste": {
+      document.querySelector(".liste").scrollIntoView({ behavior: "smooth", block: "start" });
+      break;
+    }
     case "massnahme-hinzu": {
       g.massnahmen.push({ art: "technisch", beschreibung: "" });
       speichern();
@@ -689,6 +696,8 @@ function berichtRendern() {
 
     <div class="bericht-teil">
       <h2>4. Gefährdungen, Risikoeinschätzung und Schutzmaßnahmen</h2>
+      <p class="wisch-hinweis">← Tabelle seitlich wischen →</p>
+      <div class="tabelle-wischen">
       <table class="gef-tabelle">
         <thead>
           <tr>
@@ -699,6 +708,7 @@ function berichtRendern() {
         </thead>
         <tbody>${zeilen}</tbody>
       </table>
+      </div>
     </div>
 
     <div class="bericht-teil freigabe">
@@ -845,6 +855,10 @@ document.getElementById("gef-liste").addEventListener("click", (e) => {
   aktiveId = eintrag.dataset.id;
   renderListe();
   renderFormular();
+  // Auf schmalen Bildschirmen steht das Formular unter der Liste: dorthin springen.
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    formular.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 document.getElementById("btn-neue-gef").addEventListener("click", gefaehrdungAnlegen);

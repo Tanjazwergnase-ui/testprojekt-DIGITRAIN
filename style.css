@@ -141,13 +141,13 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 3px var(--primaer-hell);
 }
 
-.zeile.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.zeile.zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
 
 /* ---------- Gefährdungen: Liste und Formular ---------- */
 
 .geteilt {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) 1fr;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -264,7 +264,7 @@ input:focus, select:focus, textarea:focus {
 
 .risikograph {
   display: grid;
-  grid-template-columns: 1fr 200px;
+  grid-template-columns: minmax(0, 1fr) 200px;
   gap: 16px;
   align-items: stretch;
 }
@@ -347,7 +347,7 @@ input:focus, select:focus, textarea:focus {
 
 .massnahme {
   display: grid;
-  grid-template-columns: 240px 1fr auto;
+  grid-template-columns: 240px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: start;
   margin-bottom: 10px;
@@ -487,13 +487,72 @@ input:focus, select:focus, textarea:focus {
 .unterschrift-tabelle.konf-unterschrift th:first-child { width: 28%; }
 .konf-verantwortung { margin: 14px 0 0; font-size: 0.8rem; color: var(--text-leise); }
 
-/* ---------- Kleine Bildschirme ---------- */
+/* ---------- Automatische Anpassung an das Gerät ---------- */
 
-@media (max-width: 900px) {
-  .geteilt, .risikograph, .zeile.zwei { grid-template-columns: 1fr; }
+/* Knopf „Zur Liste“ und Wisch-Hinweis gibt es nur auf schmalen Bildschirmen */
+.zur-liste, .wisch-hinweis { display: none; }
+.wisch-hinweis { margin: 0 0 6px; font-size: 0.8rem; color: var(--text-leise); text-align: center; }
+.plr, .am-stueck { white-space: nowrap; }
+.formular-knoepfe { display: flex; gap: 8px; }
+
+/* Tablet und kleine Laptops: alles untereinander */
+@media screen and (max-width: 900px) {
+  .geteilt, .risikograph, .zeile.zwei { grid-template-columns: minmax(0, 1fr); }
   .liste { position: static; max-height: none; }
-  .massnahme { grid-template-columns: 1fr; }
-  .kopf { flex-direction: column; align-items: flex-start; }
+  .massnahme { grid-template-columns: minmax(0, 1fr); }
+  .zur-liste { display: inline-block; }
+  .plr-ergebnis { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .plr-ergebnis .plr-label, .plr-ergebnis .vergleich { flex-basis: 100%; }
+
+  /* Breite Berichtstabelle in der Vorschau seitlich wischbar */
+  .tabelle-wischen { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .gef-tabelle { min-width: 760px; }
+  .wisch-hinweis { display: block; }
+}
+
+/* Smartphone */
+@media screen and (max-width: 600px) {
+  .kopf { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .kopf h1 { font-size: 1.15rem; }
+  .untertitel { font-size: 0.72rem; }
+  .aktionen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  /* Reiter: vier gleich breite Felder, Nummer über dem Namen */
+  .reiter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; gap: 0; }
+  .reiter button { padding: 8px 2px 10px; font-size: 0.78rem; text-align: center; line-height: 1.2; }
+  .reiter-nr { display: block; font-size: 0.7rem; }
+  .nur-breit { display: none; }
+
+  main { padding: 12px; }
+  .karte { padding: 14px; margin-bottom: 12px; }
+  h3 .quelle { display: block; margin: 2px 0 0; }
+
+  /* 16px verhindert, dass iPhones beim Antippen hineinzoomen */
+  input[type="text"], input[type="date"], select, textarea { font-size: 16px; }
+  .knopf { padding: 10px 12px; }
+  .sfp-option { padding: 10px; }
+
+  .formular-kopf { flex-wrap: wrap; gap: 8px; }
+  .formular-knoepfe { width: 100%; }
+  .formular-knoepfe .knopf { flex: 1; }
+
+  .bericht-leiste { flex-direction: column; align-items: stretch; text-align: center; }
+  .bericht { padding: 16px 14px; }
+  .bericht-deckblatt h1 { font-size: 1.4rem; }
+  /* Datentabellen: je Zeile Bezeichnung links, Wert rechts – 4 Spalten werden zu 2 */
+  .daten-tabelle tr { display: grid; grid-template-columns: 40% minmax(0, 1fr); }
+  .daten-tabelle th, .daten-tabelle td { width: auto !important; overflow-wrap: break-word; padding: 6px; margin: 0 0 -1px -1px; }
+  .konf-innen tr { display: table-row; }
+  .konf-tabelle tr { grid-template-columns: minmax(0, 1fr); }
+  .konf-tabelle > tbody > tr > th { border-bottom: none; padding-bottom: 2px; }
+  .bericht .konf-innen td { overflow-wrap: break-word; }
+  .uebersicht-tabelle td, .uebersicht-tabelle th { padding: 4px 2px; font-size: 0.7rem; }
+  .uebersicht-tabelle strong { font-size: 1.05rem; }
+  .uebersicht-tabelle .plr { min-width: 0; padding: 1px 4px; font-size: 0.62rem; }
+  .konf-dokument { padding: 0; border: none; }
+  .konf-titel { font-size: 1.2rem; }
+
+  .meldung { left: 12px; right: 12px; bottom: 12px; transform: none; text-align: center; }
 }
 
 /* ---------- Druck: nur der Bericht ---------- */
@@ -502,6 +561,9 @@ input:focus, select:focus, textarea:focus {
   @page { size: A4; margin: 14mm 12mm; }
 
   body { background: #fff; font-size: 10pt; }
+  .tabelle-wischen { overflow: visible; }
+  .wisch-hinweis { display: none !important; }
+  .gef-tabelle { min-width: 0; }
   .kopf, .reiter, .bericht-leiste, .meldung,
   #reiter-maschine, #reiter-gefaehrdungen, #reiter-konformitaet { display: none !important; }
   .konf-dokument { border: none; padding: 0; }

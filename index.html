@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Risikobeurteilung nach Maschinenverordnung</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="kopf">
     <div class="titel">
       <h1>Risikobeurteilung</h1>
-      <span class="untertitel">Maschinenverordnung (EU) 2023/1230 · EN ISO 12100 · EN ISO 13849-1</span>
+      <span class="untertitel"><span class="am-stueck">Maschinenverordnung (EU) 2023/1230</span> · <span class="am-stueck">EN ISO 12100</span> · <span class="am-stueck">EN ISO 13849-1</span></span>
     </div>
     <div class="aktionen">
       <button type="button" class="knopf" id="btn-export">Export</button>
@@ -21,10 +21,10 @@
   </header>
 
   <nav class="reiter" role="tablist">
-    <button type="button" role="tab" data-reiter="maschine">1. Maschine</button>
-    <button type="button" role="tab" data-reiter="gefaehrdungen">2. Gefährdungen</button>
-    <button type="button" role="tab" data-reiter="konformitaet">3. Konformitätserklärung</button>
-    <button type="button" role="tab" data-reiter="bericht">4. Bericht</button>
+    <button type="button" role="tab" data-reiter="maschine"><span class="reiter-nr">1.</span> Maschine</button>
+    <button type="button" role="tab" data-reiter="gefaehrdungen"><span class="reiter-nr">2.</span> Gefährdungen</button>
+    <button type="button" role="tab" data-reiter="konformitaet"><span class="reiter-nr">3.</span> Konformität<span class="nur-breit">serklärung</span></button>
+    <button type="button" role="tab" data-reiter="bericht"><span class="reiter-nr">4.</span> Bericht</button>
   </nav>
 
   <main>
@@ -158,7 +158,7 @@
 
   <div id="meldung" class="meldung" role="status" hidden></div>
 
-  <script src="katalog.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="katalog.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

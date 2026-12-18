@@ -173,7 +173,16 @@ Eine einzige Seite mit vier Bereichen, umschaltbar über Reiter oben:
 Oben rechts immer sichtbar: „Export", „Import", „Neu".
 
 **Farben für PLr:** a und b grün, c gelb, d orange, e rot.
-Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bildschirm.
+Sachliches, ruhiges Design, gut lesbar.
+
+**Automatische Anpassung an das Gerät:**
+- **Computer (über 900 px):** Liste und Formular nebeneinander.
+- **Tablet (bis 900 px):** alles untereinander. Nach dem Antippen einer Gefährdung springt
+  die Seite zum Formular, der Knopf „↑ Zur Liste“ führt zurück.
+- **Smartphone (bis 600 px):** vier gleich breite Reiter mit kurzen Namen, große Knöpfe,
+  Eingabefelder mit 16 px Schrift (kein Hineinzoomen auf dem iPhone). Im Bericht werden
+  Tabellen zweispaltig, die breite Gefährdungstabelle lässt sich seitlich wischen.
+- Der gedruckte Bericht sieht auf allen Geräten gleich aus (A4).
 
 ## 6. Technik und Grenzen
 
@@ -216,3 +225,6 @@ Sachliches, ruhiges Design, gut lesbar, funktioniert auch auf einem Laptop-Bilds
     dem Hinweis auf Verordnung (EU) 2023/1230 und dem Satz zur alleinigen Verantwortung des Herstellers.
 16. Leere Angaben zu Bevollmächtigtem und notifizierter Stelle erscheinen als „entfällt“.
 17. Der Prüfhinweis warnt, solange Gefährdungen offen sind oder Restrisiken nicht akzeptabel sind.
+18. **Smartphone:** Bei 360 px und 390 px Breite ist kein Reiter breiter als der Bildschirm.
+    Alle Funktionen sind bedienbar.
+19. Auf dem Tablet stehen Liste und Formular untereinander, „↑ Zur Liste“ funktioniert.

@@ -3,9 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hallo</title>
+  <title>Risikobeurteilung nach Maschinenverordnung</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Hallo</h1>
+  <header class="kopf">
+    <div class="titel">
+      <h1>Risikobeurteilung</h1>
+      <span class="untertitel">Maschinenverordnung (EU) 2023/1230 · EN ISO 12100 · EN ISO 13849-1</span>
+    </div>
+    <div class="aktionen">
+      <button type="button" class="knopf" id="btn-export">Export</button>
+      <button type="button" class="knopf" id="btn-import">Import</button>
+      <button type="button" class="knopf gefahr-text" id="btn-neu">Neu</button>
+      <input type="file" id="import-datei" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="reiter" role="tablist">
+    <button type="button" role="tab" data-reiter="maschine">1. Maschine</button>
+    <button type="button" role="tab" data-reiter="gefaehrdungen">2. Gefährdungen</button>
+    <button type="button" role="tab" data-reiter="bericht">3. Bericht</button>
+  </nav>
+
+  <main>
+    <!-- Reiter 1: Maschine -->
+    <section id="reiter-maschine" class="bereich">
+      <div class="inhalt-schmal">
+        <section class="karte">
+          <h3>Maschinendaten</h3>
+          <div class="zeile zwei">
+            <label>Name der Maschine<input type="text" data-maschine="name" placeholder="z. B. Abkantpresse AP 200"></label>
+            <label>Typ<input type="text" data-maschine="typ" placeholder="z. B. hydraulische Presse"></label>
+          </div>
+          <div class="zeile zwei">
+            <label>Hersteller<input type="text" data-maschine="hersteller"></label>
+            <label>Seriennummer<input type="text" data-maschine="seriennummer"></label>
+          </div>
+          <div class="zeile zwei">
+            <label>Bearbeiter<input type="text" data-maschine="bearbeiter"></label>
+            <label>Datum<input type="date" data-maschine="datum"></label>
+          </div>
+        </section>
+
+        <section class="karte">
+          <h3>Verwendung <span class="quelle">EN ISO 12100, 5.3</span></h3>
+          <label>Bestimmungsgemäße Verwendung
+            <textarea data-maschine="verwendung" rows="3" placeholder="Wofür ist die Maschine gedacht? Wer bedient sie?"></textarea>
+          </label>
+          <label>Vernünftigerweise vorhersehbare Fehlanwendung
+            <textarea data-maschine="fehlanwendung" rows="3" placeholder="Wie könnte die Maschine falsch benutzt werden?"></textarea>
+          </label>
+        </section>
+
+        <section class="karte">
+          <h3>Grenzen der Maschine</h3>
+          <label>Verwendungsgrenzen
+            <textarea data-grenze="verwendung" rows="2" placeholder="Betriebsarten, Bedienpersonal, Qualifikation, Materialien"></textarea>
+          </label>
+          <label>Räumliche Grenzen
+            <textarea data-grenze="raum" rows="2" placeholder="Bewegungsbereich, Platzbedarf, Schnittstellen"></textarea>
+          </label>
+          <label>Zeitliche Grenzen
+            <textarea data-grenze="zeit" rows="2" placeholder="Lebensdauer, Wartungsintervalle"></textarea>
+          </label>
+        </section>
+      </div>
+    </section>
+
+    <!-- Reiter 2: Gefährdungen -->
+    <section id="reiter-gefaehrdungen" class="bereich" hidden>
+      <div class="geteilt">
+        <aside class="liste">
+          <div class="liste-kopf">
+            <div>
+              <h2>Gefährdungen</h2>
+              <span class="zaehler" id="gef-zaehler"></span>
+            </div>
+            <button type="button" class="knopf primaer" id="btn-neue-gef">+ Neu</button>
+          </div>
+          <ul id="gef-liste"></ul>
+        </aside>
+        <div id="gef-formular" class="formular"></div>
+      </div>
+    </section>
+
+    <!-- Reiter 3: Bericht -->
+    <section id="reiter-bericht" class="bereich" hidden>
+      <div class="bericht-leiste">
+        <span>Vorschau des Berichts. Im Druckdialog kannst du auch „Als PDF speichern“ wählen.</span>
+        <button type="button" class="knopf primaer" id="btn-drucken">Drucken / als PDF speichern</button>
+      </div>
+      <div id="bericht" class="bericht"></div>
+    </section>
+  </main>
+
+  <div id="meldung" class="meldung" role="status" hidden></div>
+
+  <script src="katalog.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

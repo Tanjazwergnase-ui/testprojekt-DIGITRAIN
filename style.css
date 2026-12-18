@@ -1,0 +1,450 @@
+/* ---------- Grundlagen ---------- */
+
+:root {
+  --hintergrund: #f3f4f6;
+  --flaeche: #ffffff;
+  --rand: #d9dde3;
+  --text: #1f2933;
+  --text-leise: #5f6b7a;
+  --primaer: #1d4e89;
+  --primaer-hell: #e6eef8;
+  --gefahr: #b42318;
+
+  --plr-a: #2f9e44;
+  --plr-b: #2f9e44;
+  --plr-c: #e8b400;
+  --plr-d: #f08c00;
+  --plr-e: #d9301e;
+
+  --radius: 8px;
+  --schatten: 0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--hintergrund);
+}
+
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; margin-bottom: 12px; }
+
+.quelle {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-leise);
+  margin-left: 6px;
+}
+
+/* ---------- Knöpfe ---------- */
+
+.knopf {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 7px 14px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: var(--flaeche);
+  color: var(--text);
+  cursor: pointer;
+}
+.knopf:hover { border-color: var(--primaer); }
+.knopf:focus-visible, button:focus-visible { outline: 2px solid var(--primaer); outline-offset: 2px; }
+.knopf.primaer { background: var(--primaer); border-color: var(--primaer); color: #fff; }
+.knopf.primaer:hover { background: #163d6c; }
+.knopf.gefahr-text { color: var(--gefahr); }
+.knopf.gefahr-text:hover { border-color: var(--gefahr); }
+.knopf.klein { padding: 4px 10px; font-size: 0.82rem; }
+
+/* ---------- Kopfzeile und Reiter ---------- */
+
+.kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--rand);
+}
+.kopf h1 { font-size: 1.3rem; color: var(--primaer); }
+.untertitel { font-size: 0.82rem; color: var(--text-leise); }
+.aktionen { display: flex; gap: 8px; }
+
+.reiter {
+  display: flex;
+  gap: 4px;
+  padding: 0 24px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--rand);
+}
+.reiter button {
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 18px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-leise);
+  cursor: pointer;
+}
+.reiter button:hover { color: var(--text); }
+.reiter button.aktiv { color: var(--primaer); border-bottom-color: var(--primaer); }
+
+main { padding: 24px; }
+
+.inhalt-schmal { max-width: 880px; margin: 0 auto; }
+
+/* ---------- Karten und Formulare ---------- */
+
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  box-shadow: var(--schatten);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-leise);
+  margin-bottom: 12px;
+}
+
+input[type="text"], input[type="date"], select, textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--text);
+  padding: 8px 10px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  background: #fff;
+  width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primaer);
+  box-shadow: 0 0 0 3px var(--primaer-hell);
+}
+
+.zeile.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+
+/* ---------- Gefährdungen: Liste und Formular ---------- */
+
+.geteilt {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.liste {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.liste-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rand);
+}
+.zaehler { font-size: 0.8rem; color: var(--text-leise); }
+
+#gef-liste { list-style: none; margin: 0; padding: 6px; }
+#gef-liste .leer { padding: 16px 10px; color: var(--text-leise); font-size: 0.9rem; }
+
+.gef-eintrag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 2px;
+  font: inherit;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.gef-eintrag:hover { background: var(--hintergrund); }
+.gef-eintrag.aktiv { background: var(--primaer-hell); border-color: #b9cde6; }
+.nr {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hintergrund);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  color: var(--text-leise);
+}
+.gef-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.gef-titel { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gef-info { font-size: 0.78rem; color: var(--text-leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gef-marken { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+.formular-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.platzhalter {
+  background: var(--flaeche);
+  border: 1px dashed var(--rand);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-leise);
+}
+
+/* Highlight: Gefährdungskatalog */
+.katalog-karte {
+  border-left: 4px solid var(--primaer);
+  background: linear-gradient(90deg, var(--primaer-hell), var(--flaeche) 60%);
+}
+
+/* ---------- PLr-Marken und Status ---------- */
+
+.plr {
+  display: inline-block;
+  min-width: 52px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.plr-a { background: var(--plr-a); }
+.plr-b { background: var(--plr-b); }
+.plr-c { background: var(--plr-c); color: #3d2f00; }
+.plr-d { background: var(--plr-d); }
+.plr-e { background: var(--plr-e); }
+.plr-leer { background: #e4e7ec; color: var(--text-leise); }
+
+.status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.status-offen { background: #fdecea; color: var(--gefahr); }
+.status-erledigt { background: #e6f4ea; color: #1e7b34; }
+
+/* ---------- Risikograph ---------- */
+
+.risikograph {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.sfp { border: none; margin: 0 0 12px; padding: 0; }
+.sfp legend { font-size: 0.85rem; font-weight: 600; color: var(--text-leise); margin-bottom: 6px; }
+
+.sfp-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--rand);
+  border-radius: 6px;
+  font-weight: 400;
+  color: var(--text);
+  cursor: pointer;
+}
+.sfp-option:hover { border-color: var(--primaer); }
+.sfp-option input { margin: 0; accent-color: var(--primaer); }
+.sfp-option:has(input:checked) { border-color: var(--primaer); background: var(--primaer-hell); }
+.sfp-code { font-weight: 700; min-width: 26px; }
+.sfp-text { font-size: 0.88rem; }
+
+.plr-ergebnis {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--hintergrund);
+}
+.plr-label { font-size: 0.8rem; font-weight: 600; color: var(--text-leise); }
+.plr-gross {
+  font-size: 1.8rem;
+  font-weight: 800;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  color: #fff;
+}
+.plr-gross.plr-leer { color: var(--text-leise); }
+.plr-hinweis { font-size: 0.75rem; color: var(--text-leise); }
+
+/* ---------- Maßnahmen ---------- */
+
+.massnahme {
+  display: grid;
+  grid-template-columns: 240px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+.leer-hinweis { color: var(--text-leise); font-size: 0.9rem; margin: 0 0 12px; }
+
+/* ---------- Meldung ---------- */
+
+.meldung {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background: #1f2933;
+  color: #fff;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Bericht (Highlight) ---------- */
+
+.bericht-leiste {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto 16px;
+  color: var(--text-leise);
+  font-size: 0.9rem;
+}
+
+.bericht {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 48px;
+  background: #fff;
+  border: 1px solid var(--rand);
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.08);
+  font-size: 0.88rem;
+}
+.bericht h2 {
+  font-size: 1.05rem;
+  margin: 24px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--primaer);
+  color: var(--primaer);
+}
+.bericht-art {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-leise);
+}
+.bericht-deckblatt h1 { font-size: 1.9rem; margin: 4px 0; }
+.bericht-grundlage { margin: 0 0 8px; color: var(--text-leise); }
+
+.bericht table { width: 100%; border-collapse: collapse; }
+.bericht th, .bericht td {
+  border: 1px solid var(--rand);
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+.bericht th { background: #f6f7f9; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.daten-tabelle th { width: 22%; }
+
+.uebersicht-tabelle { margin-bottom: 8px; }
+.uebersicht-tabelle td { text-align: center; color: var(--text-leise); font-size: 0.8rem; }
+.uebersicht-tabelle strong { display: block; font-size: 1.3rem; color: var(--text); }
+.plr-uebersicht .plr { margin-bottom: 2px; }
+
+.gef-tabelle { font-size: 0.8rem; }
+.gef-tabelle thead th { font-size: 0.75rem; }
+.gef-tabelle tr { break-inside: avoid; }
+.massnahmen-liste { margin: 0; padding-left: 16px; }
+.massnahmen-liste li { margin-bottom: 4px; }
+
+.mitte { text-align: center !important; }
+.klein { font-size: 0.75rem; color: var(--text-leise); }
+.umbruch { white-space: pre-wrap; }
+
+.unterschrift-tabelle td { height: 40px; }
+.unterschrift-tabelle th:first-child { width: 14%; }
+.hinweis {
+  margin-top: 20px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--plr-d);
+  background: #fff8ec;
+  font-size: 0.8rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ---------- Kleine Bildschirme ---------- */
+
+@media (max-width: 900px) {
+  .geteilt, .risikograph, .zeile.zwei { grid-template-columns: 1fr; }
+  .liste { position: static; max-height: none; }
+  .massnahme { grid-template-columns: 1fr; }
+  .kopf { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Druck: nur der Bericht ---------- */
+
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+
+  body { background: #fff; font-size: 10pt; }
+  .kopf, .reiter, .bericht-leiste, .meldung,
+  #reiter-maschine, #reiter-gefaehrdungen { display: none !important; }
+
+  main { padding: 0; }
+  #reiter-bericht, #reiter-bericht[hidden] { display: block !important; }
+
+  .bericht {
+    max-width: none;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    font-size: 9.5pt;
+  }
+  .bericht-teil { break-before: page; }
+  .freigabe { break-before: auto; break-inside: avoid; }
+  .gef-tabelle thead { display: table-header-group; }
+}
